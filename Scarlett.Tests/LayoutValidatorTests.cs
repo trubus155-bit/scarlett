@@ -46,6 +46,16 @@ namespace Scarlett.Tests
         }
 
         [Fact]
+        public void HomeRowAcceptsScaleOptionsAndTileAlignment()
+        {
+            string scaled = Row.Replace("\"tile\": \"home-tile\"", "\"tileScale\": 1.25, \"focusScale\": 1.1, \"tileAlign\": \"top\", \"tile\": \"home-tile\"");
+            Assert.Empty(Home(Grid(Hero, scaled)));
+
+            var invalid = Home(Grid(Hero, Row.Replace("\"tile\": \"home-tile\"", "\"tileScale\": \"large\", \"tile\": \"home-tile\"")));
+            Assert.Contains(invalid, p => p.IsError && p.Path == "$.variants.default.children[1].tileScale");
+        }
+
+        [Fact]
         public void AnUnknownNodeTypeIsAnError()
         {
             AssertOnly(Home(Grid(Hero, Row, """{ "type": "grdi" }""")), "$.variants.default.children[2].type");
@@ -187,9 +197,9 @@ namespace Scarlett.Tests
             // Home's row, as the default layout writes it, is fine.
             Assert.Empty(Home(Grid(Hero, Row)));
 
-            // Another action or template, or a property not available on the row yet, is an error at that property.
+            // Another action or template, or a property not available on the row, is an error at that property.
             AssertOnly(Home(Grid(Hero, Row.Replace("\"y\": \"home.suspend\"", "\"y\": \"home.quick-resume.close\""))), "$.variants.default.children[1].y");
-            AssertOnly(Home(Grid(Hero, Row.Replace("\"tile\"", "\"focusScale\": 1.1, \"tile\""))), "$.variants.default.children[1].focusScale");
+            Assert.Empty(Home(Grid(Hero, Row.Replace("\"tile\"", "\"tileScale\": 1.1, \"focusScale\": 1.1, \"tileAlign\": \"top\", \"tile\""))));
             AssertOnly(Home(Grid(Hero, Row.Replace("\"tile\"", "\"spacing\": 8, \"tile\""))), "$.variants.default.children[1].spacing");
             AssertOnly(Home(Grid(Hero, Row.Replace("\"tile\": \"home-tile\"", "\"tile\": \"game-card\""))), "$.variants.default.children[1].tile");
 

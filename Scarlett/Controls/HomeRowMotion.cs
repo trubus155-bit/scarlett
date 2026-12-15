@@ -35,7 +35,7 @@ namespace Scarlett.Controls
         private readonly Dictionary<double, ScalarKeyFrameAnimation> _eases = new();
         private Vector4KeyFrameAnimation? _follow;
         private (double Tile, double Scroll, double Ring) _followSpeeds;
-        private float _left = float.NaN, _bottomEdge = float.NaN, _scale = float.NaN, _lead = float.NaN;
+        private float _left = float.NaN, _bottomEdge = float.NaN, _topEdge = float.NaN, _topAlign = float.NaN, _scale = float.NaN, _lead = float.NaN;
 
         /// <summary>One tile's numbers: how far it has grown, its two sizes, and where the tiles before it put it.</summary>
         internal sealed class Part
@@ -55,14 +55,14 @@ namespace Scarlett.Controls
             var visual = ElementCompositionPreview.GetElementVisual(canvas);
             _compositor = visual.Compositor;
             _row = _compositor.CreatePropertySet();
-            foreach (var name in new[] { "scroll", "left", "bottom", "lead" }) _row.InsertScalar(name, 0);
+            foreach (var name in new[] { "scroll", "left", "bottom", "top", "topAlign", "lead" }) _row.InsertScalar(name, 0);
             _row.InsertScalar("scale", 1);
 
             visual.StartAnimation("Translation", Expression("Vector3(-row.scroll, 0, 0)"));
             _first = Expression("row.left + me.gap");
             _next = Expression("prev.x + prev.cw + prev.dw * prev.f + me.gap");
-            // A cartridge's drawing reaches past its outline by a share of its width (ox) and sits above the baseline (lift).
-            _place = Expression("Vector3(me.x - me.ox * " + Width + ", row.bottom - " + Height + " - me.lift - me.ox * " + Width + ", 0)");
+            // A cartridge drawing reaches past its outline by a share of its width (ox) and offsets from the row edge (lift).
+            _place = Expression("Vector3(me.x - me.ox * " + Width + ", row.top * row.topAlign + (row.bottom - " + Height + ") * (1 - row.topAlign) + me.lift * (2 * row.topAlign - 1) - me.ox * " + Width + ", 0)");
             _size = Expression("Vector2(" + WholeWidth + ", " + WholeHeight + ")");
             _right = Expression(WholeWidth);
             _bottom = Expression(WholeHeight);
@@ -80,10 +80,12 @@ namespace Scarlett.Controls
         }
 
         /// <summary>The row's own measures: where it starts, the tiles' baseline, and screen pixels per effective pixel.</summary>
-        internal void Frame(double left, double bottom, double scale)
+        internal void Frame(double left, double bottom, double top, double scale, bool alignTop)
         {
             Set(_row, "left", ref _left, left);
             Set(_row, "bottom", ref _bottomEdge, bottom);
+            Set(_row, "top", ref _topEdge, top);
+            Set(_row, "topAlign", ref _topAlign, alignTop ? 1 : 0);
             Set(_row, "scale", ref _scale, scale);
         }
 

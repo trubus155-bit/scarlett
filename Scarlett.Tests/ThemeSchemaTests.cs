@@ -85,6 +85,7 @@ namespace Scarlett.Tests
         [InlineData(ThemeSchemas.LayoutSchema, """{ "surface": "home", "variants": { "default": { "type": "text", "feed": "home.gmes" } } }""")]
         [InlineData(ThemeSchemas.LayoutSchema, """{ "surface": "home", "variants": { "default": { "type": "text", "text": "Hi", "color": "body" } } }""")]
         [InlineData(ThemeSchemas.LayoutSchema, """{ "surface": "hom", "variants": { "default": { "type": "stack" } } }""")]
+        [InlineData(ThemeSchemas.LayoutSchema, """{ "surface": "home", "variants": { "default": { "type": "carousel", "tileScale": "large" } } }""")]
         // A carousel on any feed takes a carousel's properties only (whether it is Home's own row is the validator's).
         [InlineData(ThemeSchemas.LayoutSchema, """{ "surface": "home", "variants": { "default": { "type": "carousel", "items": "home.quick-resume", "tiles": "card" } } }""")]
         // A smart primitive in a template, and a state Scarlett doesn't know.
@@ -100,6 +101,15 @@ namespace Scarlett.Tests
         public void TheSchemasFlagMistakes(string schema, string json) => Assert.NotEmpty(SchemaErrors(schema, json));
 
         // ── The fields against the parser ────────────────────────────────────
+
+        [Fact]
+        public void HomeCarouselScaleOptionsAreOptionalNumbers()
+        {
+            AssertValid(ThemeSchemas.LayoutSchema, """
+                { "surface": "home", "variants": { "default": { "type": "carousel", "tileScale": 1.2, "focusScale": 0.9,
+                  "tileAlign": "top" } } }
+                """, "layout.json");
+        }
 
         [Fact]
         public void EveryFileFieldTheSchemasGiveIsOneTheParserReads()

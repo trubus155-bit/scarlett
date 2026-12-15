@@ -146,6 +146,8 @@ namespace Scarlett.Surfaces
         private HomeRowGlide _scroll;
         private readonly RectangleGeometry _rowLabelsClip = new();
         private (double Width, double Height) _compactTile, _expandedTile;
+        private double _tileScale = 1, _focusScale = 1, _rowBaseHeight = 232;
+        private bool _tileAlignTop;
         private Rect _ringTo, _ringRest;
         private double _ringScroll;
         private bool _rowSnap = true, _sizingTiles, _rowWarmed;
@@ -587,7 +589,7 @@ namespace Scarlett.Surfaces
                     held.Cartridge = cartridge;
                     held.Ring = ring;
                     _ = LoadCartridgeAsync(game, src => drawing.Source = src);
-                    Border? badge = gi < _model.QuickResumeInRow ? RunBadge(game) : null;
+                    Border? badge = gi < _model.QuickResumeInRow ? RunBadge(game, _tileScale) : null;
                     if (badge != null) shape.Children.Add(badge);
                     // The ring's fade is the compositor's from here: to XAML it is simply there.
                     ring.Element.Opacity = 1;
@@ -636,7 +638,7 @@ namespace Scarlett.Surfaces
                         if (!restingCovers) Covered(tile, placeholder);
                     }, glow: !restingCovers);
                 }
-                if (gi < _model.QuickResumeInRow) root.Children.Add(RunBadge(game));
+                if (gi < _model.QuickResumeInRow) root.Children.Add(RunBadge(game, _tileScale));
             }
 
             var libRoot = new Grid
@@ -1202,7 +1204,8 @@ namespace Scarlett.Surfaces
                 ArtKind.Cover => PortraitTileH,
                 _ => WideTileH,
             };
-            if (viewport > 0) height = Math.Min(height, viewport / ratio);
+            double scale = _tileScale * (focused ? _focusScale : 1);
+            height = Math.Min(height * scale, viewport > 0 ? viewport / ratio : double.PositiveInfinity);
             return (height * ratio, height);
         }
 
@@ -1215,11 +1218,11 @@ namespace Scarlett.Surfaces
             var size = focused ? _expandedTile : _compactTile;
             if (tile.Cartridge == null) return size;
             return focused
-                ? tile.Cartridge.Fit(_expandedTile.Height * 1.5, _expandedTile.Height - CartridgeLift * 2)
-                : tile.Cartridge.Fit(Math.Max(_compactTile.Width, _compactTile.Height * 1.25), _compactTile.Height);
+                ? tile.Cartridge.Fit(Math.Min(_expandedTile.Height * 1.5, RowViewport), _expandedTile.Height - CartridgeLift * 2)
+                : tile.Cartridge.Fit(Math.Min(Math.Max(_compactTile.Width, _compactTile.Height * 1.25), RowViewport), _compactTile.Height);
         }
 
-        /// <summary>How far a cartridge sits above the row's baseline, so its ring and shadow stay inside the row.</summary>
+        /// <summary>How far a cartridge is offset from the tile anchor, so its ring and shadow stay inside the row.</summary>
         private static double CartridgeLift => Metrics.HomeRow.CartridgeLift;
 
         private void UpdateRowRing()
@@ -1232,11 +1235,16 @@ namespace Scarlett.Surfaces
 
         private void LayoutHomeRow()
         {
-            UpdateRowClip(RowHost.ActualWidth, RowHost.ActualHeight);
             double viewport = RowViewport;
-            if (!_homePresenting || _tiles.Count == 0 || viewport <= 0) return;
+            if (!_homePresenting || _tiles.Count == 0 || viewport <= 0)
+            {
+                UpdateRowClip(RowHost.ActualWidth, RowHost.Height);
+                return;
+            }
             _compactTile = TileSize(focused: false, viewport);
             _expandedTile = TileSize(focused: true, viewport);
+            UpdateRowHostHeight();
+            UpdateRowClip(RowHost.ActualWidth, RowHost.Height);
             _scale = RowHost.XamlRoot?.RasterizationScale ?? 1;
             UpdateRowRing();
 
@@ -1270,7 +1278,18 @@ namespace Scarlett.Surfaces
         {
             var bounds = new Rect(0, 0, width, height);
             _rowLabelsClip.Rect = bounds;
-            RowClip.Rect = new Rect(0, 0, width, height + (Effects.HomeRowGlow > 0 ? CardGlow.BottomBleed : 0));
+            double bleed = RowGlowBleed;
+            RowClip.Rect = new Rect(-bleed, -bleed, width + bleed * 2, height + bleed * 2);
+        }
+
+        private double RowGlowBleed => Effects.HomeRowGlow > 0 ? CardGlow.Spread : 0;
+        private double RowTop => RingPad + RowGlowBleed;
+        private double RowBottom => RowHost.Height - RingPad - RowGlowBleed;
+
+        private void UpdateRowHostHeight()
+        {
+            double required = _expandedTile.Height + 2 * (RingPad + RowGlowBleed);
+            RowHost.Height = Math.Max(_rowBaseHeight, required);
         }
 
         private HomeRowMotion RowMotion => _rowMotion ??= new HomeRowMotion(RowCanvas);
@@ -1295,7 +1314,7 @@ namespace Scarlett.Surfaces
             double tileSpeed = TileSpeed, scrollSpeed = ScrollSpeed, ringSpeed = RingSpeed;
             bool snap = _rowSnap || tileSpeed >= HomeRowMotion.Instant;
             _rowSnap = false;
-            motion.Frame(RowLeft, RowBottom, _scale);
+            motion.Frame(RowLeft, RowBottom, RowTop, _scale, _tileAlignTop);
 
             int inRow = _model.QuickResumeInRow, index = _model.Index;
             bool started = false;
@@ -1398,11 +1417,9 @@ namespace Scarlett.Surfaces
             RowMotion.Laid(tile.Part, tile.Expanded.Width);
         }
 
-        private double RowBottom => RowHost.Height - RingPad;
-
         /// <summary>
         /// The outline of tile <paramref name="index"/> in the row's own coordinates (before scrolling): where it is
-        /// <paramref name="now"/>, or where it will rest. A cartridge's outline sits above the baseline.
+        /// <paramref name="now"/>, or where it will rest. A cartridge's outline is offset from the tile anchor.
         /// </summary>
         private Rect FocusBounds(int index, bool now)
         {
@@ -1414,7 +1431,9 @@ namespace Scarlett.Surfaces
                 double focus = now ? tile.Focus.Now : tile.Focus.To;
                 double width = tile.Compact.Width + (tile.Expanded.Width - tile.Compact.Width) * focus;
                 double height = tile.Compact.Height + (tile.Expanded.Height - tile.Compact.Height) * focus;
-                if (i == index) return new Rect(x, RowBottom - height - (tile.Cartridge == null ? 0 : CartridgeLift), width, height);
+                double lift = tile.Cartridge == null ? 0 : CartridgeLift;
+                double y = _tileAlignTop ? RowTop + lift : RowBottom - height - lift;
+                if (i == index) return new Rect(x, y, width, height);
                 x += width;
             }
             return default;
@@ -1506,28 +1525,30 @@ namespace Scarlett.Surfaces
         private static SolidColorBrush Green => Palette.AccentBrush;
 
         /// <summary>State badge on individual Quick Resume covers.</summary>
-        private static Border RunBadge(Game g)
+        private static Border RunBadge(Game g, double tileScale)
         {
             bool running = HomeFeed.RunState(g) == GameRunState.Running;
             return new Border
             {
-                HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8),
-                CornerRadius = Shape.CornerLarge, Padding = new Thickness(8, 2, 8, 3),
+                HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8 * tileScale),
+                CornerRadius = new CornerRadius(Shape.CornerLarge.TopLeft * tileScale, Shape.CornerLarge.TopRight * tileScale,
+                    Shape.CornerLarge.BottomRight * tileScale, Shape.CornerLarge.BottomLeft * tileScale),
+                Padding = new Thickness(8 * tileScale, 2 * tileScale, 8 * tileScale, 3 * tileScale),
                 Background = new SolidColorBrush(Palette.Alpha(Palette.SurfaceSunken, 0xDF)),
                 Child = new StackPanel
                 {
-                    Orientation = Orientation.Horizontal, Spacing = 5,
+                    Orientation = Orientation.Horizontal, Spacing = 5 * tileScale,
                     Children =
                     {
                         new FontIcon
                         {
-                            Glyph = running ? "\uE768" : "\uE769", FontSize = TypeRamp.Caption,
+                            Glyph = running ? "\uE768" : "\uE769", FontSize = TypeRamp.Caption * tileScale,
                             Foreground = running ? Green : new SolidColorBrush(Palette.Text),
                             VerticalAlignment = VerticalAlignment.Center,
                         },
                         new TextBlock
                         {
-                            Text = running ? L10n.Get("Running") : L10n.Get("Suspended"), FontSize = TypeRamp.Caption, FontWeight = TypeRamp.SemiBold,
+                            Text = running ? L10n.Get("Running") : L10n.Get("Suspended"), FontSize = TypeRamp.Caption * tileScale, FontWeight = TypeRamp.SemiBold,
                             Foreground = new SolidColorBrush(Palette.Text),
                         },
                     },
@@ -1572,7 +1593,8 @@ namespace Scarlett.Surfaces
             _qrLabel.Visibility = _jumpLabel!.Visibility = vis;
             PlaceShelfGroups();
             UpdateJumpLabel();
-            RowHost.Height = on ? 258 : 232;
+            _rowBaseHeight = on ? 258 : 232;
+            UpdateRowHostHeight();
         }
 
         /// <summary>
@@ -2159,6 +2181,10 @@ namespace Scarlett.Surfaces
         {
             bool other = !arranged.ScarlettDefaults && arranged.Layout != null;
             _layout = other ? arranged.Layout : null;
+            var row = arranged.Layout?.Plan.Root.DescendantsAndSelf().FirstOrDefault(HomeLayout.IsRow);
+            _tileScale = row?.TileScale ?? 1;
+            _focusScale = row?.FocusScale ?? 1;
+            _tileAlignTop = row?.TileAlign == "top";
             UseRegions(arranged.Layout);
             _main = other && _regions.Main != null ? _layout!.Region(_regions.Main) : null;
             // Parent can stay null until Home is attached to the visual tree; the resolved plan says whether the row exists.

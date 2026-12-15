@@ -444,6 +444,7 @@ namespace Scarlett.Layout
         private static void CheckCarousel(LayoutNode node, Context context)
         {
             string? items = node.Text("items"), selected = node.Text("selected"), tile = node.Text("tile");
+            bool homeRow = context.Surface != null && LayoutCatalog.IsHomeRow(context.Surface.Id, items);
             bool drawable = false;
             if (items == null)
                 context.Error(node.Path + ".items", $"A carousel draws a feed of items. Name it with \"items\".{ItemFeedHint(context)}");
@@ -457,8 +458,13 @@ namespace Scarlett.Layout
                 context.Error(node.Path + ".tile", "A carousel draws each game with a template. Name it with \"tile\".");
             else if (Contains(context.Templates, tile) && context.IsBuiltIn(tile))
                 context.Error(node.Path + ".tile", $"\"{tile}\" is drawn by Scarlett's own control, so a carousel can't draw its tiles with it. Define a template of your own in theme.json's \"templates\".");
-            if (node.Properties.ContainsKey("focusScale"))
-                context.Error(node.Path + ".focusScale", "Only Home's own row grows its picked tile for now. Leave \"focusScale\" out, or show the pick with the template's \"focused\" state.");
+            foreach (string scale in new[] { "tileScale", "focusScale" })
+            {
+                if (node.Properties.ContainsKey(scale) && !homeRow)
+                    context.Error(node.Path + "." + scale, $"Only Home's own row supports \"{scale}\".");
+            }
+            if (node.Properties.ContainsKey("tileAlign") && !homeRow)
+                context.Error(node.Path + ".tileAlign", "Only Home's own row supports \"tileAlign\".");
             if (drawable)
             {
                 CheckTemplateFields(node, "tile", tile, items!, context);
@@ -737,6 +743,9 @@ namespace Scarlett.Layout
                     return;
                 case PropertyKind.Number:
                     NumberOrToken(value, TokenKind.Measure, path, context);
+                    return;
+                case PropertyKind.Scale:
+                    if (!value.IsNumber) context.Error(path, "This scale must be a number.");
                     return;
                 case PropertyKind.TypeSize:
                     NumberOrToken(value, TokenKind.TypeSize, path, context);
