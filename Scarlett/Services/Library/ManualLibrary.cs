@@ -78,6 +78,17 @@ namespace Scarlett.Services.Library
             Save();
         }
 
+        public static void SetPlatform(string key, string? platformId)
+        {
+            if (platformId != null && ManualPlatforms.Get(platformId) == null)
+                throw new ArgumentException("Unknown manual game platform.", nameof(platformId));
+
+            var entry = Entries.FirstOrDefault(e => e.Key == key);
+            if (entry == null || entry.IsApp) return;
+            entry.ManualPlatform = platformId;
+            Save();
+        }
+
         public static void Remove(string key)
         {
             Entries.RemoveAll(e => e.Key == key);

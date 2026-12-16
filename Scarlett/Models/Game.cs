@@ -30,6 +30,8 @@ namespace Scarlett.Models
         public string? InstallDir { get; set; }
         /// <summary>An emulated game's system, e.g. "ps2" (see EmuPlatforms); null for everything else.</summary>
         public string? Platform { get; set; }
+        /// <summary>A Playnite platform id for a manually added game; null keeps its source label as "Added by you".</summary>
+        public string? ManualPlatform { get; set; }
         /// <summary>The emulator an emulated game starts with: "dolphin", or "retroarch:snes9x" for a RetroArch core.</summary>
         public string? Emulator { get; set; }
         /// <summary>An emulated game you added yourself, with an emulator you picked: a search for emulators doesn't change it.</summary>

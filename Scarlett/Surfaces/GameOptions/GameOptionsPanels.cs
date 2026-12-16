@@ -183,6 +183,13 @@ namespace Scarlett.Surfaces
                 Glyph = "",
                 Invoke = () => OpenRename(g),
             });
+            AddGameAction("manualPlatform", 540, g => g.Source == GameSource.Manual && !g.IsApp, g => new PadRow
+            {
+                Label = L10n.Get("Platform"),
+                Value = () => ManualPlatforms.Get(g.ManualPlatform)?.Name ?? L10n.Get("AddedByYou"),
+                Glyph = "\uE71C",
+                Invoke = () => OpenManualPlatformPicker(g),
+            });
             // One added by hand starts whatever was picked for it; picking again keeps the entry (name, art, play time).
             AddGameAction("changeProgram", 550, g => g.Source == GameSource.Manual, g => new PadRow
             {

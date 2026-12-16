@@ -543,7 +543,9 @@ namespace Scarlett.Surfaces
             // download tick, the details coming in, the same game opened again) leave the ones there be.
             var chips = new List<(string Text, Windows.UI.Color Dot)>();
             foreach (var copy in copies.Where(x => x.State != CopyState.NotOwned))
-                chips.Add(((copy.Game is { Source: GameSource.Emulated } emulated ? EmuPlatforms.Get(emulated.Platform).Name : StoreName(copy.Source)) + " · " + copy.State switch
+                chips.Add(((copy.Game is { Source: GameSource.Emulated } emulated ? EmuPlatforms.Get(emulated.Platform).Name
+                    : copy.Game is { Source: GameSource.Manual } manual ? L10n.SourceLabel(manual)
+                    : StoreName(copy.Source)) + " · " + copy.State switch
                 {
                     CopyState.Installed => L10n.Get("Installed"),
                     CopyState.Owned => L10n.Get("InYourLibrary"),
@@ -920,7 +922,7 @@ namespace Scarlett.Surfaces
             var cheapest = copies.Where(x => x.State == CopyState.NotOwned && x.Offer?.Price != null).OrderBy(x => x.Offer!.Price).FirstOrDefault();
             var rows = copies.Select((c, i) => new PadRow
             {
-                Label = StoreName(c.Source),
+                Label = c.Game is { Source: GameSource.Manual } manual ? L10n.SourceLabel(manual) : StoreName(c.Source),
                 Detail = c.State switch
                 {
                     CopyState.Installed => L10n.Get("Installed"),

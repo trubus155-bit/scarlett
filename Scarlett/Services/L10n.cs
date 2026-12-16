@@ -1,5 +1,6 @@
 using Microsoft.Windows.ApplicationModel.Resources;
 using Scarlett.Models;
+using Scarlett.Services.Library;
 using System;
 using System.Globalization;
 
@@ -19,7 +20,7 @@ namespace Scarlett.Services
         internal static string SourceLabel(Game game) =>
             game.Source switch
             {
-                GameSource.Manual => Get(game.IsApp ? "App" : "AddedByYou"),
+                GameSource.Manual => game.IsApp ? Get("App") : ManualPlatforms.Get(game.ManualPlatform)?.Name ?? Get("AddedByYou"),
                 GameSource.Emulated => Get("Emulated"),
                 _ => game.SourceLabel,
             };

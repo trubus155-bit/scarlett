@@ -139,6 +139,14 @@ namespace Scarlett.Services.Library
             Notify();
         }
 
+        /// <summary>Set or clear the display platform of a manually added game, without changing its launch source.</summary>
+        public static void SetManualPlatform(Game g, string? platformId)
+        {
+            if (g.Source != GameSource.Manual || g.IsApp) return;
+            ManualLibrary.SetPlatform(g.Key, platformId);
+            Notify();
+        }
+
         /// <summary>Add a game file you picked, started with the emulator you picked.</summary>
         internal static Game AddEmulatedByHand(string name, EmuPlatform platform, string rom, string emulator, EmulatorCommand command)
         {

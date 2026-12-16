@@ -33,6 +33,7 @@
     <Compile Include="../Scarlett/Services/Library/RowIconQueue.cs" Link="Library/RowIconQueue.cs" />
     <Compile Include="../Scarlett/Services/Library/SgdbPick.cs" Link="Library/SgdbPick.cs" />
     <Compile Include="../Scarlett/Services/Library/AppIconCorrections.cs" Link="Library/AppIconCorrections.cs" />
+    <Compile Include="../Scarlett/Services/Library/ManualPlatforms.cs" Link="Library/ManualPlatforms.cs" />
     <Compile Include="../Scarlett/Models/Game.cs" Link="Models/Game.cs" />
     <Compile Include="../Scarlett/Models/SuspendedGame.cs" Link="Models/SuspendedGame.cs" />
     <Compile Include="../Scarlett/Models/StoreItem.cs" Link="Models/StoreItem.cs" />
