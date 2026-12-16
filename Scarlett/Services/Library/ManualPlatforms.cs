@@ -112,7 +112,73 @@ namespace Scarlett.Services.Library
         private static readonly Dictionary<string, ManualPlatform> ById =
             All.ToDictionary(platform => platform.Id, StringComparer.OrdinalIgnoreCase);
 
+        private static readonly Dictionary<string, ManualPlatform> ByName =
+            All.GroupBy(platform => Normalize(platform.Name), StringComparer.Ordinal)
+                .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+
+        private static readonly Dictionary<string, string> Aliases = new(StringComparer.Ordinal)
+        {
+            ["windows"] = "pc_windows",
+            ["microsoftwindows"] = "pc_windows",
+            ["pc"] = "pc_windows",
+            ["ps1"] = "sony_playstation",
+            ["psx"] = "sony_playstation",
+            ["playstation1"] = "sony_playstation",
+            ["ps2"] = "sony_playstation2",
+            ["playstation2"] = "sony_playstation2",
+            ["ps3"] = "sony_playstation3",
+            ["playstation3"] = "sony_playstation3",
+            ["ps4"] = "sony_playstation4",
+            ["playstation4"] = "sony_playstation4",
+            ["ps5"] = "sony_playstation5",
+            ["playstation5"] = "sony_playstation5",
+            ["psp"] = "sony_psp",
+            ["playstationportable"] = "sony_psp",
+            ["psvita"] = "sony_vita",
+            ["playstationvita"] = "sony_vita",
+        };
+
         public static ManualPlatform? Get(string? id) =>
             id != null && ById.TryGetValue(id, out var platform) ? platform : null;
+
+        public static ManualPlatform? Match(string? name)
+        {
+            string key = Normalize(name);
+            if (key.Length == 0) return null;
+            if (Aliases.TryGetValue(key, out string? id)) return Get(id);
+            if (ByName.TryGetValue(key, out var exact)) return exact;
+
+            ManualPlatform? closest = null;
+            int bestDistance = int.MaxValue;
+            foreach (var candidate in All)
+            {
+                int distance = EditDistance(key, Normalize(candidate.Name));
+                if (distance >= bestDistance) continue;
+                bestDistance = distance;
+                closest = candidate;
+            }
+            return closest;
+        }
+
+        private static string Normalize(string? value) =>
+            value == null ? "" : string.Concat(value.Where(char.IsLetterOrDigit)).ToLowerInvariant();
+
+        private static int EditDistance(string left, string right)
+        {
+            var previous = new int[right.Length + 1];
+            var current = new int[right.Length + 1];
+            for (int j = 0; j <= right.Length; j++) previous[j] = j;
+            for (int i = 1; i <= left.Length; i++)
+            {
+                current[0] = i;
+                for (int j = 1; j <= right.Length; j++)
+                {
+                    int substitution = previous[j - 1] + (left[i - 1] == right[j - 1] ? 0 : 1);
+                    current[j] = Math.Min(substitution, Math.Min(previous[j] + 1, current[j - 1] + 1));
+                }
+                (previous, current) = (current, previous);
+            }
+            return previous[right.Length];
+        }
     }
 }

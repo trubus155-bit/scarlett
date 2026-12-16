@@ -16,7 +16,8 @@ namespace Scarlett.Services.Library
     /// One game in the "Look up details" search, from Steam, Xbox, GOG or LaunchBox. <paramref name="ExactTitle"/>: named
     /// exactly like the query, where the title shown isn't the bare name (LaunchBox's carries its platform).
     /// </summary>
-    internal sealed record MetadataSearchResult(string Source, string Id, string Title, string? ImageUrl, bool ExactTitle = false);
+    internal sealed record MetadataSearchResult(
+        string Source, string Id, string Title, string? ImageUrl, bool ExactTitle = false, string? Platform = null);
 
     /// <summary>
     /// Where a game page's description and media come from when Steam's record doesn't cover the game: the player's
@@ -121,7 +122,7 @@ namespace Scarlett.Services.Library
                 ? new List<MetadataSearchResult>()
                 : LaunchBoxMetadataIndex.Search(LaunchBoxFolder, query)
                     .Select(r => new MetadataSearchResult(GameMetadata.LaunchBoxSource, r.Id, $"{r.Title} ({r.Platform})", r.ImageUrl,
-                        UnifiedStore.Key(r.Title) == UnifiedStore.Key(query))).ToList()));
+                        UnifiedStore.Key(r.Title) == UnifiedStore.Key(query), r.Platform)).ToList()));
             var all = (await steam).Concat(await xbox).Concat(await gog).Concat(await launchBox).ToList();
             var wanted = UnifiedStore.Key(query);
             return all.OrderBy(r => r.ExactTitle || UnifiedStore.Key(r.Title) == wanted ? 0 : 1).ToList(); // stable: each source keeps its order

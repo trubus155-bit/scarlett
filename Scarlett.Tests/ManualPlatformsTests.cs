@@ -22,6 +22,21 @@ namespace Scarlett.Tests
             Assert.Null(ManualPlatforms.Get("not-a-platform"));
         }
 
+        [Theory]
+        [InlineData("Sony PlayStation 4", "sony_playstation4")]
+        [InlineData("Windows", "pc_windows")]
+        [InlineData("Microsoft Windows", "pc_windows")]
+        [InlineData("Nintendo Switch 2 Console", "nintendo_switch2")]
+        public void MatchesLaunchBoxPlatformsToManualPlatforms(string name, string expectedId) =>
+            Assert.Equal(expectedId, ManualPlatforms.Match(name)?.Id);
+
+        [Fact]
+        public void EmptyLaunchBoxPlatformDoesNotMatchAnything()
+        {
+            Assert.Null(ManualPlatforms.Match(null));
+            Assert.Null(ManualPlatforms.Match("  "));
+        }
+
         [Fact]
         public void AManualGameKeepsItsPlatformWhenSerialized()
         {

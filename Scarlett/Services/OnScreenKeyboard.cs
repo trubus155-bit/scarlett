@@ -29,7 +29,7 @@ namespace Scarlett.Services
     /// keyboard opened with the toggle there floats and is seen by none of the looks, so until Scarlett hides it again
     /// it counts as up (Up, with Assumed set): a keyboard closed with its own close key in the meantime still counts as
     /// up until Scarlett is told otherwise (Forget): the search bar does that on the first controller press it gets, as
-    /// the keyboard has the controller while it is up.
+    /// the keyboard has the controller while it is up; text-entry actions do so when their row receives input.
     ///
     /// Windows closes the touch keyboard when a key of a hardware keyboard is let go (seen in a Windows 11 VM,
     /// 2026-12-11: a real F13 press and release closed it, keys sent with SendInput did not, and the key going down alone
@@ -277,6 +277,7 @@ namespace Scarlett.Services
             if (!_toggledOpen) return;
             _toggledOpen = false;
             Assumed = false;
+            _request++;
             DebugLogger.Log($"[Keyboard] the keyboard opened with the toggle is taken as closed: {why}");
         }
 

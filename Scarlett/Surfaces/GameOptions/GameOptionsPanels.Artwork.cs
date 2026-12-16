@@ -130,6 +130,7 @@ namespace Scarlett.Surfaces
             {
                 box.Focus(FocusState.Programmatic);
                 box.SelectAll();
+                OnScreenKeyboard.Forget("A reached the artwork search keyboard row");
                 OnScreenKeyboard.Show();
             }
             box.KeyDown += (_, e) =>

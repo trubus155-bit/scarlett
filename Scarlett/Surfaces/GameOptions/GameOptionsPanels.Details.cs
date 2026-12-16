@@ -94,6 +94,9 @@ namespace Scarlett.Surfaces
             {
                 if (item.Tag is not MetadataMatch match || _host.TopPanel != p) return;
                 GameMetadataService.Choices.SetMatch(g.Key, match);
+                if (g.Source == GameSource.Manual && !g.IsApp && match.Source == GameMetadata.LaunchBoxSource
+                    && ManualPlatforms.Match(match.Platform) is { } platform)
+                    LibraryService.SetManualPlatform(g, platform.Id);
                 _gamePage.ReloadDetails(g);
                 _host.CloseAllPanels();
                 _host.ShowToast(L10n.Get("DetailsUpdated"));
@@ -115,7 +118,7 @@ namespace Scarlett.Surfaces
                     var image = result.ImageUrl;
                     items.Add(new CoverItem
                     {
-                        Tag = new MetadataMatch(result.Source, result.Id, result.Title),
+                        Tag = new MetadataMatch(result.Source, result.Id, result.Title, result.Platform),
                         Title = result.Title,
                         // The title under the art is covered once the art loads: the badge names the edition too.
                         Badge = GameMetadataService.StoreName(result.Source) + " · " + result.Title,

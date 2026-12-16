@@ -189,12 +189,13 @@ namespace Scarlett.Tests
             {
                 var path = Path.Combine(folder, "sub", "metadata-choices.json");
                 var choices = new MetadataChoices(path);
-                choices.SetMatch("epic:a", new MetadataMatch("gog", "5", "Five"));
+                choices.SetMatch("epic:a", new MetadataMatch("launchbox", "5", "Five (Sony PlayStation 4)", "Sony PlayStation 4"));
                 choices.SetMatch("xbox:b", new MetadataMatch("none", "", ""));
                 choices.SetDescription("epic:a", "  My own words\nsecond line  ");
 
                 var reloaded = new MetadataChoices(path);
-                Assert.Equal(new MetadataMatch("gog", "5", "Five"), reloaded.Match(new[] { "steam:x", "epic:a", "xbox:b" }));
+                Assert.Equal(new MetadataMatch("launchbox", "5", "Five (Sony PlayStation 4)", "Sony PlayStation 4"),
+                    reloaded.Match(new[] { "steam:x", "epic:a", "xbox:b" }));
                 Assert.Equal(new MetadataMatch("none", "", ""), reloaded.Match(new[] { "xbox:b", "epic:a" }));
                 Assert.Null(reloaded.Match(new[] { "steam:x" }));
                 Assert.Equal("My own words\nsecond line", reloaded.Description(new[] { "xbox:b", "epic:a" }));

@@ -16,10 +16,10 @@ namespace Scarlett.Services.Library
     public sealed record MetadataVideo(string Name, string Thumb, string Url);
 
     /// <summary>
-    /// The player's pick of the store record that describes a game. Source is "steam", "xbox" or "gog", or "none" for
-    /// "no match, leave it bare".
+    /// The player's pick of the record that describes a game. Source is "steam", "xbox", "gog", "launchbox", or "none"
+    /// for "no match, leave it bare".
     /// </summary>
-    public sealed record MetadataMatch(string Source, string Id, string Title);
+    public sealed record MetadataMatch(string Source, string Id, string Title, string? Platform = null);
 
     /// <summary>One game in a GOG catalog search.</summary>
     public sealed record GogSearchResult(string Id, string Title, string? ImageUrl);
