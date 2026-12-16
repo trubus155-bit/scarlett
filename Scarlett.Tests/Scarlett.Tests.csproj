@@ -25,6 +25,7 @@
     <Compile Include="../Scarlett/Services/DualSense.cs" Link="Services/DualSense.cs" />
     <Compile Include="../Scarlett/Services/PadFace.cs" Link="Services/PadFace.cs" />
     <Compile Include="../Scarlett/Services/WindowsControllerShortcuts.cs" Link="Services/WindowsControllerShortcuts.cs" />
+    <Compile Include="../Scarlett/Services/LivingRoomXboxButton.cs" Link="Services/LivingRoomXboxButton.cs" />
     <Compile Include="../Scarlett/Services/InterfaceScale.cs" Link="Services/InterfaceScale.cs" />
     <Compile Include="../Scarlett/Services/BannerFit.cs" Link="Services/BannerFit.cs" />
     <Compile Include="../Scarlett/Services/HomeFramedArt.cs" Link="Services/HomeFramedArt.cs" />
@@ -36,6 +37,7 @@
     <Compile Include="../Scarlett/Services/Library/ManualPlatforms.cs" Link="Library/ManualPlatforms.cs" />
     <Compile Include="../Scarlett/Models/Game.cs" Link="Models/Game.cs" />
     <Compile Include="../Scarlett/Models/SuspendedGame.cs" Link="Models/SuspendedGame.cs" />
+    <Compile Include="../Scarlett/Services/QuickResumeSwitch.cs" Link="Services/QuickResumeSwitch.cs" />
     <Compile Include="../Scarlett/Models/StoreItem.cs" Link="Models/StoreItem.cs" />
     <Compile Include="../Scarlett/Services/Library/FrontPicks.cs" Link="Library/FrontPicks.cs" />
     <Compile Include="../Scarlett/Controls/FrontNavigation.cs" Link="Controls/FrontNavigation.cs" />
@@ -123,6 +125,8 @@
     <Compile Include="../Scarlett/Services/Devices/Legion/LegionHelperProtocol.cs" Link="Devices/LegionHelperProtocol.cs" />
     <Compile Include="../Scarlett/Services/Devices/Legion/LegionPowerLevelRules.cs" Link="Devices/LegionPowerLevelRules.cs" />
     <Compile Include="../Scarlett/Services/Devices/Legion/LegionLimitRecovery.cs" Link="Devices/LegionLimitRecovery.cs" />
+    <Compile Include="../Scarlett/Services/Power/LimitRefusal.cs" Link="Power/LimitRefusal.cs" />
+    <Compile Include="../Scarlett/Services/Power/LimitNoticeRules.cs" Link="Power/LimitNoticeRules.cs" />
     <Compile Include="../Scarlett/Services/Devices/Legion/LegionHelperBacklog.cs" Link="Devices/LegionHelperBacklog.cs" />
     <Compile Include="../Scarlett/Services/Power/ControlSoftware.cs" Link="Power/ControlSoftware.cs" />
     <Compile Include="../Scarlett/Services/Power/ArmouryCrateScripts.cs" Link="Power/ArmouryCrateScripts.cs" />

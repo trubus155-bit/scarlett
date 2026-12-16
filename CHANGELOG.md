@@ -5,7 +5,34 @@ release tags are `v<version>` (for example `v0.1.0`), which the in-app update ch
 
 ## Unreleased
 
+- **Quick Resume: "Suspend when switching games" also suspends when you resume a game from its page or Library, and
+  says so when it can't.** Resuming a suspended game from Home suspended the game running behind Scarlett first, but
+  resuming it from the game's page (Library, search, Play on the page) didn't, so the other game kept running. Now
+  every way of waking a game goes through the same step. And when the running game can't be suspended (it uses
+  anti-cheat, or Windows refused), the switch still goes on but a notification says why; before, that was only
+  written in the log. Not tried on a device. Reported by Muted-Green-2880 (Reddit).
+- **Living-room PC: "Open Quick access instead of Game Bar" now takes the controller's Xbox button.** On a PC, the
+  Xbox button is what opens Game Bar, but the switch only acted on a handheld's own buttons, so the Xbox button kept
+  opening Game Bar with the switch on. Now, with the switch on, a tap of the Xbox button opens Quick access (Home's
+  menu over Home, as on a handheld), and Windows' "open Game Bar with the controller" shortcut is off while Scarlett
+  runs, and comes back when the switch is turned off. If Settings → In game → Menu button is set to the Xbox button,
+  that comes first: the button keeps opening the in-game menu, and a line under the switch says so. Not tried on a
+  PC, and not in Windows' Xbox mode, where Windows was seen opening its overlay on an Xbox Ally's button with that
+  shortcut off. Reported by Muted-Green-2880 (Reddit) with an 8BitDo Ultimate 2.
+
 ## 0.2.8 (2026-12-15)
+
+- **Legion Go 2: a limit the firmware's own range doesn't reach is held at the nearest it allows, and Lenovo's mode no
+  longer follows the limit while it isn't applied.** On a Go 2 at about 20 % battery, the firmware was seen to read
+  25/25/30 W whatever limit was written. Scarlett took it for the fault it recovers from after hibernate, showed the
+  error, and then switched Lenovo's mode with every limit the player picked. Now Scarlett reads the firmware's range
+  again before it judges a read-back, and again at every 5-point battery step and after a wake. A limit that a
+  range narrower than the firmware's usual one doesn't reach is held at the nearest it allows, and the Power card and
+  one notification say so, with no recovery and no mode change. While a limit is not applied, Lenovo's mode stays
+  the one set at first, and a limit you change is tried at once instead (at most three times between the timed
+  retries). A retry also runs when the battery level crosses a 5-point step. The card and the notification say what
+  the firmware reads. Not tried on a device: the state has to come back first, and why the firmware does it is not
+  known.
 
 - **Legion Go 2: Switch controller mode, for games that lose the controller after sleep (experimental, off by
   default).** Settings → Sleep; it needs Enhanced sleep and Quick Resume's "Suspend when switching games". Some games,
