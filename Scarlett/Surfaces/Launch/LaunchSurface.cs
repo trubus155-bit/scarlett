@@ -204,7 +204,7 @@ namespace Scarlett.Surfaces
                         LaunchMonitor.BringToFront(stage.GameWindow);
                         ReleaseLoadingWindow();
                         DebugLogger.Log($"[Launch] {g.Name} is up; handing over");
-                        NoteProgram(g, monitor.GameProgram);
+                        if (!monitor.IsFolderTracking) NoteProgram(g, monitor.GameProgram);
                         ReturnHomeWhenClosed(monitor, g, launchId);
                         await Task.Delay(300);
                         break;
@@ -435,16 +435,16 @@ namespace Scarlett.Surfaces
         /// <summary>When the game closes, come back to the Home screen (not the page you launched from).</summary>
         private async void ReturnHomeWhenClosed(LaunchMonitor monitor, Game g, int launchId)
         {
-            await Task.Delay(TimeSpan.FromSeconds(10));
+            await Task.Delay(monitor.IsFolderTracking ? TimeSpan.FromMilliseconds(monitor.TrackingFrequencyMs) : TimeSpan.FromSeconds(10));
             int notRunning = 0;
             while (launchId == _launchId)
             {
-                await Task.Delay(TimeSpan.FromSeconds(2));
+                await Task.Delay(monitor.IsFolderTracking ? TimeSpan.FromMilliseconds(monitor.TrackingFrequencyMs) : TimeSpan.FromSeconds(2));
                 bool running;
                 try { running = await Task.Run(monitor.GameRunning); }
                 catch { running = true; }
                 // The window handed over may have been a launcher's; the game it starts is noted once it's in front.
-                if (running && launchId == _launchId) NoteProgram(g, monitor.ForegroundProgram());
+                if (running && launchId == _launchId && !monitor.IsFolderTracking) NoteProgram(g, monitor.ForegroundProgram());
                 notRunning = running ? 0 : notRunning + 1;
                 if (notRunning < 2) continue; // gone for ~4 s (not just restarting into another process)
                 if (launchId != _launchId) return;

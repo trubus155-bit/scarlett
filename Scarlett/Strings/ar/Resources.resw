@@ -10302,4 +10302,20 @@ X / Y · X / Y
     <value>إعادة المحاولة</value>
     <comment>UpdatesSettingsRows.Report.cs — Settings → Updates and about → Report a problem: the row that sends again after no answer</comment>
   </data>
+  <data name="ProcessTracking" xml:space="preserve"><value>تتبع العمليات</value></data>
+  <data name="ProcessTrackingDescription" xml:space="preserve"><value>اختر كيفية تعرف Scarlett على عملية تشغيل هذه اللعبة.</value></data>
+  <data name="TrackingMode" xml:space="preserve"><value>وضع التتبع</value></data>
+  <data name="TrackingModeDescription" xml:space="preserve"><value>يتعرف الوضع التلقائي على برنامج التشغيل؛ ويتتبع وضع المجلد الملفات التنفيذية في مجلد تختاره.</value></data>
+  <data name="TrackingAutomaticMode" xml:space="preserve"><value>تلقائي (افتراضي)</value></data>
+  <data name="TrackingFolderMode" xml:space="preserve"><value>مجلد</value></data>
+  <data name="TrackingPath" xml:space="preserve"><value>مجلد التتبع</value></data>
+  <data name="TrackingPathDescription" xml:space="preserve"><value>اتركه فارغًا لاستخدام مجلد الملف التنفيذي للتشغيل.</value></data>
+  <data name="TrackingPathHint" xml:space="preserve"><value>أدخل مسار مجلد موجود أو اتركه فارغًا لاستخدام مجلد الملف التنفيذي</value></data>
+  <data name="TrackingPathInvalid" xml:space="preserve"><value>اختر مجلدًا موجودًا.</value></data>
+  <data name="TrackingInitialDelay" xml:space="preserve"><value>تأخير بدء التتبع (مللي ثانية)</value></data>
+  <data name="TrackingDelayHint" xml:space="preserve"><value>أدخل عددًا صحيحًا يساوي 0 أو أكبر (مللي ثانية)</value></data>
+  <data name="TrackingDelayInvalid" xml:space="preserve"><value>أدخل عددًا صحيحًا يساوي 0 أو أكبر.</value></data>
+  <data name="TrackingFrequency" xml:space="preserve"><value>تكرار التتبع (مللي ثانية)</value></data>
+  <data name="TrackingFrequencyHint" xml:space="preserve"><value>أدخل عددًا صحيحًا أكبر من 0 (مللي ثانية)</value></data>
+  <data name="TrackingFrequencyInvalid" xml:space="preserve"><value>أدخل عددًا صحيحًا أكبر من 0.</value></data>
 </root>

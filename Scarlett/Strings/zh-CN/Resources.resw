@@ -10428,4 +10428,20 @@ X / Y · X / Y
     <value>重试</value>
     <comment>UpdatesSettingsRows.Report.cs — Settings → Updates and about → Report a problem: the row that sends again after no answer</comment>
   </data>
+  <data name="ProcessTracking" xml:space="preserve"><value>进程跟踪</value></data>
+  <data name="ProcessTrackingDescription" xml:space="preserve"><value>选择 Scarlett 识别此游戏运行进程的方式。</value></data>
+  <data name="TrackingMode" xml:space="preserve"><value>跟踪模式</value></data>
+  <data name="TrackingModeDescription" xml:space="preserve"><value>自动模式匹配启动程序；文件夹模式跟踪所选文件夹中的可执行文件。</value></data>
+  <data name="TrackingAutomaticMode" xml:space="preserve"><value>自动（默认）</value></data>
+  <data name="TrackingFolderMode" xml:space="preserve"><value>文件夹</value></data>
+  <data name="TrackingPath" xml:space="preserve"><value>跟踪文件夹</value></data>
+  <data name="TrackingPathDescription" xml:space="preserve"><value>留空则使用启动可执行文件所在的文件夹。</value></data>
+  <data name="TrackingPathHint" xml:space="preserve"><value>输入现有文件夹路径，或留空以使用可执行文件所在的文件夹</value></data>
+  <data name="TrackingPathInvalid" xml:space="preserve"><value>请选择一个现有文件夹。</value></data>
+  <data name="TrackingInitialDelay" xml:space="preserve"><value>初始跟踪延迟（毫秒）</value></data>
+  <data name="TrackingDelayHint" xml:space="preserve"><value>输入大于或等于 0 的整数（毫秒）</value></data>
+  <data name="TrackingDelayInvalid" xml:space="preserve"><value>请输入大于或等于 0 的整数。</value></data>
+  <data name="TrackingFrequency" xml:space="preserve"><value>跟踪频率（毫秒）</value></data>
+  <data name="TrackingFrequencyHint" xml:space="preserve"><value>输入大于 0 的整数（毫秒）</value></data>
+  <data name="TrackingFrequencyInvalid" xml:space="preserve"><value>请输入大于 0 的整数。</value></data>
 </root>

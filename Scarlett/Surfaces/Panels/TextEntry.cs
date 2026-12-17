@@ -30,8 +30,19 @@ namespace Scarlett.Surfaces
         /// <param name="multiline">A box for a paragraph or more (a description): Enter starts a new line.</param>
         internal void Edit(string title, string hint, string? current, Action<string?> save, bool multiline = false)
         {
-            // Every page here saves what is typed (a name, a key, a game's details): a theme preview opens none of them.
             if (ThemePreview.Holds(PreviewGate.SaveSetting)) return;
+            EditCore(title, hint, current, save, multiline, null);
+        }
+
+        internal void EditValidated(string title, string hint, string? current, Action<string?> save, Func<string?, string?> validate)
+        {
+            if (ThemePreview.Holds(PreviewGate.SaveSetting)) return;
+            EditCore(title, hint, current, save, false, validate);
+        }
+
+        private void EditCore(string title, string hint, string? current, Action<string?> save, bool multiline,
+            Func<string?, string?>? validate)
+        {
             var box = new TextBox
             {
                 Text = current ?? "",
@@ -66,7 +77,9 @@ namespace Scarlett.Surfaces
                     {
                         OnScreenKeyboard.Hide();
                         // A text box ends its lines with \r; keep plain \n so the text shows the same everywhere.
-                        save(SettingsStore.Clean(multiline ? box.Text.Replace("\r\n", "\n").Replace('\r', '\n') : box.Text));
+                        var value = SettingsStore.Clean(multiline ? box.Text.Replace("\r\n", "\n").Replace('\r', '\n') : box.Text);
+                        if (validate?.Invoke(value) is string failure) { _host.ShowToast(failure, NoticeKind.Error); return; }
+                        save(value);
                         p.Back?.Invoke();
                         _host.ShowToast(L10n.Get("Saved"));
                     } },

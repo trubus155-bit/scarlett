@@ -1,5 +1,6 @@
 using Microsoft.Win32;
 using Scarlett.Models;
+using Scarlett.Services.Library;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -100,6 +101,11 @@ namespace Scarlett.Services
 
         private readonly Game _game;
         private readonly string? _dir;
+        private readonly bool _folderTracking;
+        private readonly string? _trackingFolder;
+        private readonly DateTime _trackingStartedAt;
+        private readonly int _initialTrackingDelayMs;
+        private readonly int _trackingFrequencyMs;
         /// <summary>The exact programs a title added by hand runs as (see <see cref="LaunchIdentity.Programs"/>).</summary>
         private readonly IReadOnlyList<string> _programs;
         /// <summary>
@@ -168,10 +174,17 @@ namespace Scarlett.Services
             _game = game;
             _dir = GameIdentity.Folder(game);
             _programs = GameIdentity.Programs(game);
+            var tracking = GameTrackingOptions.Get(game);
+            _folderTracking = tracking.Mode == GameTrackingMode.Folder;
+            _trackingFolder = _folderTracking ? GameTrackingOptions.Folder(game) : null;
+            _trackingStartedAt = launchedAt ?? _started;
+            _initialTrackingDelayMs = tracking.InitialTrackingDelayMs;
+            _trackingFrequencyMs = tracking.TrackingFrequencyMs;
+            if (_folderTracking) GameTrackingOptions.BeginSession(game, _trackingStartedAt);
             var package = LaunchIdentity.PackageFamily(game);
             _launchedAt = (launchedAt ?? _started) - TimeSpan.FromSeconds(1);
             _followChildren = game.Source == GameSource.Manual;
-            _trackFamily = _followChildren || rootProcess is int seeded && seeded > 4;
+            _trackFamily = !_folderTracking && (_followChildren || rootProcess is int seeded && seeded > 4);
             _followLaunchers = _followChildren && _dir == null && package == null && _programs.Count == 0;
             // The started process may already have handed over and exited; it started when the launch did. Either way its
             // start time is kept, so its id isn't mistaken for it if Windows reuses the id later.
@@ -184,6 +197,8 @@ namespace Scarlett.Services
         }
 
         public TimeSpan Elapsed => DateTime.UtcNow - _started;
+        public bool IsFolderTracking => _folderTracking;
+        public int TrackingFrequencyMs => _trackingFrequencyMs;
 
         /// <summary>
         /// The program whose window was handed over as the game: for a title added by hand, what it really runs as. Null
@@ -338,6 +353,11 @@ namespace Scarlett.Services
         /// </summary>
         public bool GameRunning()
         {
+            if (_folderTracking && !GameTrackingRules.IsDelayElapsed(_trackingStartedAt, _initialTrackingDelayMs, DateTime.UtcNow))
+            {
+                _goneAsks = 0;
+                return true;
+            }
             bool running = Snapshot().Any(p => p.IsGame && p.Launcher == null);
             _goneAsks = running ? 0 : _goneAsks + 1;
             if (_goneAsks == 1) DebugLogger.Log($"[Launch] {_game.Name}: no game process seen");
@@ -372,14 +392,19 @@ namespace Scarlett.Services
             var running = new List<ProcessEntry>();
             var paths = new Dictionary<uint, string?>();
             Dictionary<uint, DateTime?>? launchers = _followLaunchers ? new() : null;
+            var now = DateTime.UtcNow;
+            bool folderPollReady = _folderTracking && _trackingFolder != null
+                && GameTrackingRules.IsDelayElapsed(_trackingStartedAt, _initialTrackingDelayMs, now);
             foreach (var (pid, parent, name) in RunningProcesses())
             {
                 if (pid <= 4 || pid == Environment.ProcessId) continue;
                 var (path, family, started) = Describe(pid);
-                bool isGame = LaunchIdentity.Matches(_game, _dir, _programs, path, family);
+                bool isGame = _folderTracking
+                    ? folderPollReady && GameTrackingRules.IsProcessInsideNormalizedFolder(path, _trackingFolder!)
+                    : LaunchIdentity.Matches(_game, _dir, _programs, path, family);
                 string? launcher = null;
                 // An app that is itself a launcher (the Xbox app, Steam, the EA app...) is what was asked for, not a hop on the way.
-                if (!(isGame && _game.IsApp))
+                if (!(_folderTracking && isGame) && !(isGame && _game.IsApp))
                     foreach (var l in Launchers)
                         if (name.Equals(l.Process, StringComparison.OrdinalIgnoreCase)
                             && (l.PathHint == null || (path?.Contains(l.PathHint, StringComparison.OrdinalIgnoreCase) ?? false)))
@@ -409,7 +434,7 @@ namespace Scarlett.Services
                 // launcher (REDlauncher) or an installer. The title's sidekick — kept like a folder launcher (its
                 // window may be shown, the launch is still going), but never taken for the game itself.
                 bool sidekick = LaunchIdentity.IsSidekick(_followChildren, isGame, p.IsGame);
-                if (isGame && p.Launcher == null && !sidekick && (_game.IsApp || !IsHelper(p.Name))) gamePids.Add(p.Pid);
+                if (isGame && p.Launcher == null && !sidekick && (_folderTracking || _game.IsApp || !IsHelper(p.Name))) gamePids.Add(p.Pid);
                 else if (isGame && p.Launcher == null && (IsFolderLauncher(p.Name) || sidekick))
                 {
                     folderLaunchers.Add(p.Pid);
@@ -483,10 +508,17 @@ namespace Scarlett.Services
                 if (list.Count > 0) return list;
             }
             // No snapshot: still list the processes, without who started them.
-            foreach (var p in Process.GetProcesses())
+            Process[] processes;
+            try { processes = Process.GetProcesses(); }
+            catch (System.ComponentModel.Win32Exception) { return list; }
+            catch (UnauthorizedAccessException) { return list; }
+            foreach (var p in processes)
             {
-                list.Add(((uint)p.Id, 0, p.ProcessName));
-                p.Dispose();
+                try { list.Add(((uint)p.Id, 0, p.ProcessName)); }
+                catch (System.ComponentModel.Win32Exception) { }
+                catch (UnauthorizedAccessException) { }
+                catch (InvalidOperationException) { }
+                finally { p.Dispose(); }
             }
             return list;
         }
@@ -819,7 +851,12 @@ namespace Scarlett.Services
                 uint flen = 256;
                 var fsb = new StringBuilder((int)flen);
                 if (GetPackageFamilyName(h, ref flen, fsb) == 0) family = fsb.ToString();
-                DateTime? started = GetProcessTimes(h, out long created, out _, out _, out _) && created > 0 ? DateTime.FromFileTimeUtc(created) : null;
+                DateTime? started = null;
+                if (GetProcessTimes(h, out long created, out _, out _, out _) && created > 0)
+                {
+                    try { started = DateTime.FromFileTimeUtc(created); }
+                    catch (ArgumentOutOfRangeException) { }
+                }
                 return (path, family, started);
             }
             finally { CloseHandle(h); }

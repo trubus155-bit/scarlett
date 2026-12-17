@@ -1539,8 +1539,17 @@ namespace Scarlett.Services.Power
         {
             if (path == null && family == null) return Array.Empty<Game>();
             // Emulated games share their emulator: of those, only the one started last is the one running.
-            return Emulators.RunningOnly(catalog.Where(entry => LaunchIdentity.Matches(entry.Game, entry.Directory, entry.Programs, path, family, exactManual: true))
+            return Emulators.RunningOnly(catalog.Where(entry => MatchesTrackedGame(entry.Game, entry.Directory, entry.Programs, path, family, exactManual: true))
                 .Select(entry => entry.Game)).ToArray();
+        }
+
+        private static bool MatchesTrackedGame(Game game, string? directory, IReadOnlyList<string> programs, string? path, string? family, bool exactManual)
+        {
+            var settings = GameTrackingOptions.Get(game);
+            if (settings.Mode != GameTrackingMode.Folder)
+                return LaunchIdentity.Matches(game, directory, programs, path, family, exactManual);
+            if (!GameTrackingOptions.IsReady(game, DateTime.UtcNow)) return false;
+            return GameTrackingOptions.Folder(game) is { } folder && GameTrackingRules.IsProcessInsideNormalizedFolder(path, folder);
         }
 
         private static Game[] MatchApps(string? path, string? family, (Game Game, string? Directory, IReadOnlyList<string> Programs)[] catalog)
@@ -1618,6 +1627,37 @@ namespace Scarlett.Services.Power
         public static List<int> GameProcessIds(Game g, bool exactManual = false)
         {
             var ids = new List<int>();
+            var settings = GameTrackingOptions.Get(g);
+            if (settings.Mode == GameTrackingMode.Folder)
+            {
+                if (!GameTrackingOptions.IsReady(g, DateTime.UtcNow)) return ids;
+                var folder = GameTrackingOptions.Folder(g);
+                if (folder == null) return ids;
+                Process[] processes;
+                try { processes = Process.GetProcesses(); }
+                catch (System.ComponentModel.Win32Exception) { return ids; }
+                catch (UnauthorizedAccessException) { return ids; }
+                foreach (var proc in processes)
+                {
+                    using (proc)
+                    {
+                        try
+                        {
+                            int pid = proc.Id;
+                            if (pid <= 4 || pid == Environment.ProcessId) continue;
+                            var (path, _) = DescribeProcess(pid);
+                            if (!GameTrackingRules.IsProcessInsideNormalizedFolder(path, folder)) continue;
+                            var (verifiedPath, _) = DescribeProcess(pid);
+                            if (GameTrackingRules.IsProcessInsideNormalizedFolder(verifiedPath, folder)) ids.Add(pid);
+                        }
+                        catch (System.ComponentModel.Win32Exception) { }
+                        catch (UnauthorizedAccessException) { }
+                        catch (InvalidOperationException) { }
+                        catch (ArgumentException) { }
+                    }
+                }
+                return ids;
+            }
             var dir = GameIdentity.Folder(g);
             var programs = GameIdentity.Programs(g);
             foreach (var proc in Process.GetProcesses())
@@ -1656,7 +1696,7 @@ namespace Scarlett.Services.Power
             return Emulators.RunningOnly(candidates
                 .Where(game => !QuickResume.IsSuspended(game.Key)))
                 .Select(game => (game, directory: GameIdentity.Folder(game)))
-                .Where(entry => LaunchIdentity.Matches(entry.game, entry.directory, GameIdentity.Programs(entry.game), path, family, exactManual: true))
+                .Where(entry => MatchesTrackedGame(entry.game, entry.directory, GameIdentity.Programs(entry.game), path, family, exactManual: true))
                 .Where(entry => entry.game.Source != GameSource.Emulated || Emulators.StartedForGame(started.Value, entry.game.LastPlayed))
                 .OrderByDescending(entry => entry.game.Source == GameSource.Manual ? int.MaxValue : entry.directory?.Length ?? 0)
                 .Select(entry => entry.game)

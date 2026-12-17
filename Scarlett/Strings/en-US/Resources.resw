@@ -10778,4 +10778,20 @@
     <value>Try again</value>
     <comment>UpdatesSettingsRows.Report.cs — Settings → Updates and about → Report a problem: the row that sends again after no answer</comment>
   </data>
+  <data name="ProcessTracking" xml:space="preserve"><value>Process tracking</value></data>
+  <data name="ProcessTrackingDescription" xml:space="preserve"><value>Choose how Scarlett recognizes this game's running process.</value></data>
+  <data name="TrackingMode" xml:space="preserve"><value>Tracking mode</value></data>
+  <data name="TrackingModeDescription" xml:space="preserve"><value>Automatic matches the launch program; Folder tracks executables in a chosen folder.</value></data>
+  <data name="TrackingAutomaticMode" xml:space="preserve"><value>Automatic (default)</value></data>
+  <data name="TrackingFolderMode" xml:space="preserve"><value>Folder</value></data>
+  <data name="TrackingPath" xml:space="preserve"><value>Tracking folder</value></data>
+  <data name="TrackingPathDescription" xml:space="preserve"><value>Leave blank to use the launch executable's folder.</value></data>
+  <data name="TrackingPathHint" xml:space="preserve"><value>Enter an existing folder path, or leave blank for the executable's folder</value></data>
+  <data name="TrackingPathInvalid" xml:space="preserve"><value>Choose an existing folder.</value></data>
+  <data name="TrackingInitialDelay" xml:space="preserve"><value>Initial tracking delay (ms)</value></data>
+  <data name="TrackingDelayHint" xml:space="preserve"><value>Enter a whole number of 0 or greater (milliseconds)</value></data>
+  <data name="TrackingDelayInvalid" xml:space="preserve"><value>Enter a whole number of 0 or greater.</value></data>
+  <data name="TrackingFrequency" xml:space="preserve"><value>Tracking frequency (ms)</value></data>
+  <data name="TrackingFrequencyHint" xml:space="preserve"><value>Enter a whole number greater than 0 (milliseconds)</value></data>
+  <data name="TrackingFrequencyInvalid" xml:space="preserve"><value>Enter a whole number greater than 0.</value></data>
 </root>

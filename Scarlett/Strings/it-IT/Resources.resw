@@ -8328,4 +8328,20 @@ Menu · M    View · V</value>
     <value>Riprova</value>
     <comment>UpdatesSettingsRows.Report.cs — Settings → Updates and about → Report a problem: the row that sends again after no answer</comment>
   </data>
+  <data name="ProcessTracking" xml:space="preserve"><value>Monitoraggio processi</value></data>
+  <data name="ProcessTrackingDescription" xml:space="preserve"><value>Scegli come Scarlett riconosce il processo in esecuzione di questo gioco.</value></data>
+  <data name="TrackingMode" xml:space="preserve"><value>Modalità di monitoraggio</value></data>
+  <data name="TrackingModeDescription" xml:space="preserve"><value>Automatico riconosce il programma di avvio; Cartella monitora gli eseguibili in una cartella scelta.</value></data>
+  <data name="TrackingAutomaticMode" xml:space="preserve"><value>Automatico (predefinito)</value></data>
+  <data name="TrackingFolderMode" xml:space="preserve"><value>Cartella</value></data>
+  <data name="TrackingPath" xml:space="preserve"><value>Cartella di monitoraggio</value></data>
+  <data name="TrackingPathDescription" xml:space="preserve"><value>Lascia vuoto per usare la cartella dell'eseguibile di avvio.</value></data>
+  <data name="TrackingPathHint" xml:space="preserve"><value>Inserisci una cartella esistente oppure lascia vuoto per usare quella dell'eseguibile</value></data>
+  <data name="TrackingPathInvalid" xml:space="preserve"><value>Scegli una cartella esistente.</value></data>
+  <data name="TrackingInitialDelay" xml:space="preserve"><value>Ritardo iniziale del monitoraggio (ms)</value></data>
+  <data name="TrackingDelayHint" xml:space="preserve"><value>Inserisci un numero intero pari o superiore a 0 (millisecondi)</value></data>
+  <data name="TrackingDelayInvalid" xml:space="preserve"><value>Inserisci un numero intero pari o superiore a 0.</value></data>
+  <data name="TrackingFrequency" xml:space="preserve"><value>Frequenza di monitoraggio (ms)</value></data>
+  <data name="TrackingFrequencyHint" xml:space="preserve"><value>Inserisci un numero intero maggiore di 0 (millisecondi)</value></data>
+  <data name="TrackingFrequencyInvalid" xml:space="preserve"><value>Inserisci un numero intero maggiore di 0.</value></data>
 </root>

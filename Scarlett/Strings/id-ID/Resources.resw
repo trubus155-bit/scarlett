@@ -10403,4 +10403,20 @@
     <value>Coba lagi</value>
     <comment>UpdatesSettingsRows.Report.cs — Settings → Updates and about → Report a problem: the row that sends again after no answer</comment>
   </data>
+  <data name="ProcessTracking" xml:space="preserve"><value>Pelacakan proses</value></data>
+  <data name="ProcessTrackingDescription" xml:space="preserve"><value>Pilih cara Scarlett mengenali proses game yang sedang berjalan.</value></data>
+  <data name="TrackingMode" xml:space="preserve"><value>Mode pelacakan</value></data>
+  <data name="TrackingModeDescription" xml:space="preserve"><value>Otomatis mencocokkan program peluncur; Folder melacak file yang dapat dijalankan di folder pilihan.</value></data>
+  <data name="TrackingAutomaticMode" xml:space="preserve"><value>Otomatis (default)</value></data>
+  <data name="TrackingFolderMode" xml:space="preserve"><value>Folder</value></data>
+  <data name="TrackingPath" xml:space="preserve"><value>Folder pelacakan</value></data>
+  <data name="TrackingPathDescription" xml:space="preserve"><value>Kosongkan untuk menggunakan folder file peluncur.</value></data>
+  <data name="TrackingPathHint" xml:space="preserve"><value>Masukkan jalur folder yang ada, atau kosongkan untuk menggunakan folder file peluncur</value></data>
+  <data name="TrackingPathInvalid" xml:space="preserve"><value>Pilih folder yang sudah ada.</value></data>
+  <data name="TrackingInitialDelay" xml:space="preserve"><value>Penundaan pelacakan awal (ms)</value></data>
+  <data name="TrackingDelayHint" xml:space="preserve"><value>Masukkan bilangan bulat 0 atau lebih (milidetik)</value></data>
+  <data name="TrackingDelayInvalid" xml:space="preserve"><value>Masukkan bilangan bulat 0 atau lebih.</value></data>
+  <data name="TrackingFrequency" xml:space="preserve"><value>Frekuensi pelacakan (ms)</value></data>
+  <data name="TrackingFrequencyHint" xml:space="preserve"><value>Masukkan bilangan bulat lebih dari 0 (milidetik)</value></data>
+  <data name="TrackingFrequencyInvalid" xml:space="preserve"><value>Masukkan bilangan bulat lebih dari 0.</value></data>
 </root>

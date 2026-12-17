@@ -10010,4 +10010,20 @@ Menu · M    Exibir · V</value>
     <value>Tentar de novo</value>
     <comment>UpdatesSettingsRows.Report.cs — Settings → Updates and about → Report a problem: the row that sends again after no answer</comment>
   </data>
+  <data name="ProcessTracking" xml:space="preserve"><value>Rastreamento de processos</value></data>
+  <data name="ProcessTrackingDescription" xml:space="preserve"><value>Escolha como o Scarlett reconhece o processo em execução deste jogo.</value></data>
+  <data name="TrackingMode" xml:space="preserve"><value>Modo de rastreamento</value></data>
+  <data name="TrackingModeDescription" xml:space="preserve"><value>Automático reconhece o programa de inicialização; Pasta rastreia executáveis em uma pasta escolhida.</value></data>
+  <data name="TrackingAutomaticMode" xml:space="preserve"><value>Automático (padrão)</value></data>
+  <data name="TrackingFolderMode" xml:space="preserve"><value>Pasta</value></data>
+  <data name="TrackingPath" xml:space="preserve"><value>Pasta de rastreamento</value></data>
+  <data name="TrackingPathDescription" xml:space="preserve"><value>Deixe em branco para usar a pasta do executável de inicialização.</value></data>
+  <data name="TrackingPathHint" xml:space="preserve"><value>Digite o caminho de uma pasta existente ou deixe em branco para usar a pasta do executável</value></data>
+  <data name="TrackingPathInvalid" xml:space="preserve"><value>Escolha uma pasta existente.</value></data>
+  <data name="TrackingInitialDelay" xml:space="preserve"><value>Atraso inicial do rastreamento (ms)</value></data>
+  <data name="TrackingDelayHint" xml:space="preserve"><value>Digite um número inteiro igual ou maior que 0 (milissegundos)</value></data>
+  <data name="TrackingDelayInvalid" xml:space="preserve"><value>Digite um número inteiro igual ou maior que 0.</value></data>
+  <data name="TrackingFrequency" xml:space="preserve"><value>Frequência do rastreamento (ms)</value></data>
+  <data name="TrackingFrequencyHint" xml:space="preserve"><value>Digite um número inteiro maior que 0 (milissegundos)</value></data>
+  <data name="TrackingFrequencyInvalid" xml:space="preserve"><value>Digite um número inteiro maior que 0.</value></data>
 </root>

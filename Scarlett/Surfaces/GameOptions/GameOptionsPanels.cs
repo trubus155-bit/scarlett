@@ -186,6 +186,14 @@ namespace Scarlett.Surfaces
                 Value = () => GameLaunchOptions.Get(g) ?? L10n.Get("UseDefault"),
                 Invoke = () => EditLaunchOptions(g),
             });
+            AddGameAction("processTracking", 420, g => !g.IsApp, g => new PadRow
+            {
+                Label = L10n.Get("ProcessTracking"),
+                Detail = L10n.Get("ProcessTrackingDescription"),
+                Glyph = "\uE8D7",
+                Value = () => TrackingModeValue(GameTrackingOptions.Get(g).Mode),
+                Invoke = () => OpenTrackingOptions(g),
+            });
             AddGameAction("steamAccount", 450, SteamAccountSwitch.Applies, g => new PadRow
             {
                 Label = L10n.Get("SteamAccount"),

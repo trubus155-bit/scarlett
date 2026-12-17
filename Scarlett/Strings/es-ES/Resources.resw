@@ -4209,4 +4209,20 @@
     <value>Reintentar</value>
     <comment>UpdatesSettingsRows.Report.cs — Settings → Updates and about → Report a problem: the row that sends again after no answer</comment>
   </data>
+  <data name="ProcessTracking" xml:space="preserve"><value>Seguimiento de procesos</value></data>
+  <data name="ProcessTrackingDescription" xml:space="preserve"><value>Elige cómo Scarlett reconoce el proceso en ejecución de este juego.</value></data>
+  <data name="TrackingMode" xml:space="preserve"><value>Modo de seguimiento</value></data>
+  <data name="TrackingModeDescription" xml:space="preserve"><value>Automático reconoce el programa de inicio; Carpeta sigue los ejecutables de una carpeta elegida.</value></data>
+  <data name="TrackingAutomaticMode" xml:space="preserve"><value>Automático (predeterminado)</value></data>
+  <data name="TrackingFolderMode" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="TrackingPath" xml:space="preserve"><value>Carpeta de seguimiento</value></data>
+  <data name="TrackingPathDescription" xml:space="preserve"><value>Déjalo vacío para usar la carpeta del ejecutable de inicio.</value></data>
+  <data name="TrackingPathHint" xml:space="preserve"><value>Introduce una carpeta existente o déjalo vacío para usar la carpeta del ejecutable</value></data>
+  <data name="TrackingPathInvalid" xml:space="preserve"><value>Elige una carpeta existente.</value></data>
+  <data name="TrackingInitialDelay" xml:space="preserve"><value>Retraso inicial del seguimiento (ms)</value></data>
+  <data name="TrackingDelayHint" xml:space="preserve"><value>Introduce un número entero de 0 o más (milisegundos)</value></data>
+  <data name="TrackingDelayInvalid" xml:space="preserve"><value>Introduce un número entero de 0 o más.</value></data>
+  <data name="TrackingFrequency" xml:space="preserve"><value>Frecuencia de seguimiento (ms)</value></data>
+  <data name="TrackingFrequencyHint" xml:space="preserve"><value>Introduce un número entero mayor que 0 (milisegundos)</value></data>
+  <data name="TrackingFrequencyInvalid" xml:space="preserve"><value>Introduce un número entero mayor que 0.</value></data>
 </root>

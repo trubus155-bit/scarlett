@@ -160,7 +160,10 @@ namespace Scarlett.Services.Library
         {
             ManualLibrary.Remove(g.Key);
             EmulatedLibrary.Remove(g.Key);
-            if (SettingsStore.Data.GameLaunchOptions.Remove(g.Key)) SettingsStore.Save();
+            GameTrackingOptions.EndSession(g);
+            bool settingsChanged = SettingsStore.Data.GameLaunchOptions.Remove(g.Key);
+            bool trackingRemoved = GameTrackingOptions.Remove(g);
+            if (settingsChanged && !trackingRemoved) SettingsStore.Save();
             Notify();
         }
 
