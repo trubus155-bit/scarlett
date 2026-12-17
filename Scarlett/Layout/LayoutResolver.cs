@@ -81,6 +81,10 @@ namespace Scarlett.Layout
         public PlanPlacement Placement { get; init; } = PlanPlacement.None;
         public PlanOrientation? Orientation { get; init; }
         public double? Spacing { get; init; }
+        /// <summary>Home's row tile size multiplier, clamped to its supported range.</summary>
+        public double? TileScale { get; init; }
+        /// <summary>Home's extra focused-tile multiplier, clamped to its supported range.</summary>
+        public double? FocusScale { get; init; }
         public IReadOnlyList<PlanLength>? Rows { get; init; }
         public IReadOnlyList<PlanLength>? Columns { get; init; }
         public double? RowSpacing { get; init; }
@@ -125,6 +129,9 @@ namespace Scarlett.Layout
 
         /// <summary>A tabStrip draws the tabs as blades along the screen's edges (<c>style: blades</c>) rather than icons in a row. False for every other node.</summary>
         public bool Blades { get; init; }
+
+        /// <summary>Home's row grows its tiles downward when the carousel says <c>tileAlign: top</c>.</summary>
+        public bool TileAlignTop { get; init; }
 
         /// <summary>A tabStrip's <c>order</c>: the built-in tabs' IDs in the order the frame shows them, or null to keep Scarlett's. Null for every other node.</summary>
         public IReadOnlyList<string>? TabOrder { get; init; }
@@ -330,6 +337,7 @@ namespace Scarlett.Layout
                     When = node.When is { } when ? new PlanWhen(when.Feed, when.Field, when.Is, when.Not) : null,
                     Moves = node.Moves,
                     Field = node.Text("field"),
+                    TileAlignTop = node.Text("tileAlign") == LayoutCatalog.TileAlignTop,
                     TakesCursor = !inTemplate && _surface != null && LayoutValidator.TakesCursor(node, _surface),
                 };
                 if (spec != null)
@@ -410,6 +418,12 @@ namespace Scarlett.Layout
                         // Home's own row draws its built-in tile control; keep that source explicit so rendering never
                         // mistakes it for a JSON template and Home can apply the player's Tile Style.
                         string? nativeTile = node.Text("tile");
+                        result = result with
+                        {
+                            NativeTemplate = nativeTile != null && _builtInTemplates?.Contains(nativeTile) == true ? nativeTile : null,
+                            TileScale = Scale(node, "tileScale"),
+                            FocusScale = Scale(node, "focusScale"),
+                        };
                         if (nativeTile != null && _builtInTemplates?.Contains(nativeTile) == true)
                             result = result with { NativeTemplate = nativeTile };
                         break;
@@ -471,6 +485,11 @@ namespace Scarlett.Layout
                 Plans[name] = new TemplatePlan(name, template.File, root, states);
             }
         }
+
+        private static double? Scale(LayoutNode node, string property) =>
+            node.Properties.TryGetValue(property, out var value) && value.IsNumber
+                ? Math.Clamp(value.Number, 0.5, 1.5)
+                : null;
 
         /// <summary>A generic node's value kept as written: a number, a color literal or a token, a word, or text.</summary>
         internal static PlanValue? StyleValue(LayoutValue value, PropertyKind kind)
