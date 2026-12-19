@@ -683,6 +683,23 @@ namespace Scarlett.Services
             return next;
         });
 
+        /// <summary>Whether desktop controls are on for this library app, using its explicit override or automatic app rules.</summary>
+        public static bool DesktopInApp(Game app)
+        {
+            var settings = Desktop;
+            string? path = app.RunsAs ?? (app.LaunchTarget.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? app.LaunchTarget : null);
+            string? program = DesktopMap.AppName(path);
+            return DesktopControls.OnForLibraryApp(settings, app.Key, program ?? "", countsAsGame: false);
+        }
+
+        /// <summary>Set or clear desktop controls for a library app. Enabling them also enables the global feature.</summary>
+        public static void SetDesktopInApp(Game app, bool on) => ChangeDesktop(settings =>
+        {
+            var next = DesktopMap.WithLibraryApp(settings, app.Key, on);
+            if (on) next.Enabled = true;
+            return next;
+        });
+
         /// <summary>
         /// A button's Desktop map function can be changed here: the buttons the map covers, with the back paddles only
         /// where Scarlett writes the controller chip (elsewhere the device's own software decides what they send).

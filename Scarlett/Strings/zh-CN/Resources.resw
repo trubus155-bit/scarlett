@@ -7005,11 +7005,11 @@ X / Y · X / Y
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
   <data name="DesktopOffAppDetail" xml:space="preserve">
-    <value>此应用在前台时，桌面控制保持关闭。移除它即可让桌面控制在该应用中重新开启。</value>
+    <value>此应用已强制关闭桌面控制。移除后即可恢复自动行为。</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
   <data name="DesktopOnAppDetail" xml:space="preserve">
-    <value>此应用看起来像游戏，但桌面控制在此保持开启。移除它即可让桌面控制在该应用中重新关闭。</value>
+    <value>即使自动规则会关闭桌面控制，此应用仍会保持开启。移除后即可恢复自动行为。</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
   <data name="DesktopInGame" xml:space="preserve">
@@ -7019,6 +7019,12 @@ X / Y · X / Y
   <data name="DesktopInGameDetail" xml:space="preserve">
     <value>此游戏在前台时，控制器用作鼠标和键盘，代替游戏自身的控制。适用于添加到「游戏」标签页的浏览器或其他应用。</value>
     <comment>ShellPage.DesktopControls.cs</comment>
+  </data>
+  <data name="DesktopInApp" xml:space="preserve">
+    <value>此应用的桌面控制</value>
+  </data>
+  <data name="DesktopInAppDetail" xml:space="preserve">
+    <value>选择此库中应用是否使用桌面控制。没有覆盖设置时，将按应用自动规则决定；在“设置 → 桌面控制”中移除此应用的覆盖设置即可恢复自动行为。</value>
   </data>
   <data name="DesktopOnGameDetail" xml:space="preserve">
     <value>此游戏已开启桌面控制，代替其自身的控制。移除后游戏将恢复使用自身的控制。</value>

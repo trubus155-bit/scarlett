@@ -26,6 +26,29 @@ namespace Scarlett.Tests
         }
 
         [Fact]
+        public void ALibraryAppKeepsAutomaticBehaviorUntilItsPerAppOverrideIsSet()
+        {
+            var app = Edge with { KnownApp = "Brave Browser", KnownAppKey = "manual:brave" };
+            var automatic = Decide(app);
+            Assert.True(automatic.On);
+            Assert.Equal("manual:brave", automatic.AppKey);
+
+            var settings = new DesktopControlsSettings();
+            settings.LibraryAppOverrides.Add("manual:brave", false);
+            var off = Decide(app, settings);
+            Assert.False(off.On);
+            Assert.True(off.CanToggle);
+            Assert.Equal("manual:brave", off.AppKey);
+
+            settings.LibraryAppOverrides["manual:brave"] = true;
+            var on = Decide(app with { FullScreen = true, ProgramPath = @"C:\Apps\kodi.exe" }, settings);
+            Assert.True(on.On);
+            Assert.Equal("manual:brave", on.AppKey);
+
+            Assert.False(Decide(app with { Sleeping = true }, settings).On);
+        }
+
+        [Fact]
         public void TurnedOffInSettingsComesFirst()
         {
             var d = Decide(Edge with { Sleeping = true }, new DesktopControlsSettings { Enabled = false });

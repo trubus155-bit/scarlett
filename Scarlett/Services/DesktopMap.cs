@@ -217,5 +217,13 @@ namespace Scarlett.Services
             if (on) copy.OnGames.Add(gameKey);
             return copy;
         }
+
+        /// <summary>A copy of the settings with a library app explicitly on or off, by its key.</summary>
+        public static DesktopControlsSettings WithLibraryApp(DesktopControlsSettings settings, string appKey, bool on)
+        {
+            var copy = settings.Copy();
+            copy.LibraryAppOverrides[appKey] = on;
+            return copy;
+        }
     }
 }

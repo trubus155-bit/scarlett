@@ -263,16 +263,20 @@ namespace Scarlett.Surfaces
             var offApps = Desktop().OffApps ?? new List<string>();
             var onApps = Desktop().OnApps ?? new List<string>();
             var onGames = Desktop().OnGames ?? new List<string>();
-            if (offApps.Count == 0)
+            var appOverrides = Desktop().LibraryAppOverrides ?? new Dictionary<string, bool>();
+            var offLibraryApps = appOverrides.Where(pair => !pair.Value).Select(pair => pair.Key).ToList();
+            var onLibraryApps = appOverrides.Where(pair => pair.Value).Select(pair => pair.Key).ToList();
+            if (offApps.Count == 0 && offLibraryApps.Count == 0)
                 rows.Add(new PadRow { Label = L10n.Get("NoneYet"), Enabled = false, Note = () => L10n.Get("DesktopOffAppsEmpty") });
             foreach (var app in offApps) rows.Add(AppRow(app, off: true));
-            // Only once something is on the list: turning desktop controls on in an app is done from the layout card,
-            // in a game from its options too. Games show by name; one no longer in the library by its key.
-            if (onApps.Count > 0 || onGames.Count > 0)
+            foreach (var key in offLibraryApps) rows.Add(LibraryAppRow(key, off: true));
+            // Apps and games turned on by hand are listed here by their library entry.
+            if (onApps.Count > 0 || onGames.Count > 0 || onLibraryApps.Count > 0)
             {
                 rows.Add(PadRow.Section(L10n.Get("DesktopOnApps")));
                 foreach (var app in onApps) rows.Add(AppRow(app, off: false));
                 foreach (var key in onGames) rows.Add(GameRow(key));
+                foreach (var key in onLibraryApps) rows.Add(LibraryAppRow(key, off: false));
             }
 
             rows.Add(PadRow.Section(L10n.Get("Reset")));
@@ -302,7 +306,7 @@ namespace Scarlett.Surfaces
             // A game turned on by hand: A takes it off the list (after a yes), so it uses its own controls again.
             PadRow GameRow(string key)
             {
-                string name = LibraryService.Games.FirstOrDefault(game => game.Key == key)?.Name ?? key;
+                string name = LibraryService.Games.Concat(LibraryService.Apps).FirstOrDefault(game => game.Key == key)?.Name ?? key;
                 return new()
                 {
                     Label = name,
@@ -311,19 +315,34 @@ namespace Scarlett.Surfaces
                     Invoke = () => ConfirmMapping(L10n.Format("Remove0", name), L10n.Get("Remove"), () => Change(s => s.OnGames.RemoveAll(k => k == key))),
                 };
             }
+
+            PadRow LibraryAppRow(string key, bool off)
+            {
+                string name = LibraryService.Apps.FirstOrDefault(app => app.Key == key)?.Name ?? key;
+                return new()
+                {
+                    Label = name,
+                    PreviewDetail = L10n.Get(off ? "DesktopOffAppDetail" : "DesktopOnAppDetail"),
+                    Value = () => L10n.Get("Remove"),
+                    Invoke = () => ConfirmMapping(L10n.Format("Remove0", name), L10n.Get("Remove"), () => Change(s => s.LibraryAppOverrides.Remove(key))),
+                };
+            }
         }
 
         /// <summary>
-        /// Desktop controls in a game instead of its own controls, as a switch: in the game's options (≡) and below its
-        /// map's picture in Settings → Controller. Kept by the game's key (DesktopControlsSettings.OnGames).
+        /// Desktop controls for a library item: in its options and below its map's picture in Settings → Controller.
         /// </summary>
         internal static PadRow DesktopInGameRow(Game game) => new()
         {
-            Label = L10n.Get("DesktopInGame"),
-            Detail = L10n.Get("DesktopInGameDetail"),
+            Label = L10n.Get(game.IsApp ? "DesktopInApp" : "DesktopInGame"),
+            Detail = L10n.Get(game.IsApp ? "DesktopInAppDetail" : "DesktopInGameDetail"),
             Glyph = "\uE962",
-            IsOn = () => ControllerMap.DesktopInGame(game),
-            Adjust = _ => ControllerMap.SetDesktopInGame(game, !ControllerMap.DesktopInGame(game)),
+            IsOn = () => game.IsApp ? ControllerMap.DesktopInApp(game) : ControllerMap.DesktopInGame(game),
+            Adjust = _ =>
+            {
+                if (game.IsApp) ControllerMap.SetDesktopInApp(game, !ControllerMap.DesktopInApp(game));
+                else ControllerMap.SetDesktopInGame(game, !ControllerMap.DesktopInGame(game));
+            },
         };
 
         /// <summary>A Desktop map button as a row (View and Menu): its function, and A for its assign page.</summary>

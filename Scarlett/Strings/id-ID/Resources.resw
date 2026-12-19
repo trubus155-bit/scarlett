@@ -6090,6 +6090,12 @@
   <data name="DesktopInGameDetail" xml:space="preserve">
     <value>Kontroler berfungsi sebagai mouse dan keyboard saat game ini berada di latar depan, menggantikan kontrol bawaannya. Untuk browser atau aplikasi lain yang ditambahkan ke tab Game.</value>
   </data>
+  <data name="DesktopInApp" xml:space="preserve">
+    <value>Kontrol desktop di aplikasi ini</value>
+  </data>
+  <data name="DesktopInAppDetail" xml:space="preserve">
+    <value>Pilih apakah aplikasi di Pustaka ini menggunakan kontrol desktop. Tanpa penggantian, aturan aplikasi otomatis yang menentukan; hapus penggantiannya di Pengaturan → Kontrol desktop untuk kembali ke perilaku otomatis.</value>
+  </data>
   <data name="DesktopOnGameDetail" xml:space="preserve">
     <value>Kontrol desktop aktif di game ini menggantikan kontrol bawaannya. Hapus agar game ini memakai kontrol bawaannya lagi.</value>
   </data>
@@ -7644,11 +7650,11 @@
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
   <data name="DesktopOffAppDetail" xml:space="preserve">
-    <value>Kontrol desktop tetap nonaktif selama aplikasi ini berada di layar depan. Hapus dari daftar agar dapat aktif kembali di sana.</value>
+    <value>Kontrol desktop dipaksa nonaktif untuk aplikasi ini. Hapus untuk kembali ke perilaku otomatis.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
   <data name="DesktopOnAppDetail" xml:space="preserve">
-    <value>Kontrol desktop tetap aktif di aplikasi ini meskipun terlihat seperti game. Hapus dari daftar agar kembali nonaktif secara otomatis di sana.</value>
+    <value>Kontrol desktop tetap aktif di aplikasi ini meskipun aturan otomatis akan menonaktifkannya. Hapus dari daftar untuk kembali ke perilaku otomatis.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
   <data name="ClearDesktopMapDescription" xml:space="preserve">

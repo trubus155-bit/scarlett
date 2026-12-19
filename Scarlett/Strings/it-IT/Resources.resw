@@ -3191,6 +3191,10 @@ Menu · M    View · V</value>
   </data>  <data name="DesktopInGameDetail" xml:space="preserve">
     <value>Il controller funziona come mouse e tastiera mentre questo gioco è in primo piano, al posto dei suoi controlli. Per un browser o un'altra app aggiunta alla scheda Giochi.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
+  </data>  <data name="DesktopInApp" xml:space="preserve">
+    <value>Controlli desktop in questa app</value>
+  </data>  <data name="DesktopInAppDetail" xml:space="preserve">
+    <value>Scegli se questa app della raccolta usa i controlli desktop. Senza un'eccezione si applicano le regole automatiche; rimuovila in Impostazioni → Controlli desktop per tornare al comportamento automatico.</value>
   </data>  <data name="DesktopOnGameDetail" xml:space="preserve">
     <value>I controlli desktop sono attivi in questo gioco al posto dei suoi controlli. Rimuovilo per restituire al gioco i suoi controlli.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
@@ -5743,10 +5747,10 @@ Menu · M    View · V</value>
     <value>Attivi in queste app</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>  <data name="DesktopOffAppDetail" xml:space="preserve">
-    <value>I controlli desktop restano disattivati mentre questa app è in primo piano. Rimuovila per riattivarli.</value>
+    <value>I controlli desktop vengono forzati su off per questa app. Rimuovila per tornare al comportamento automatico.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>  <data name="DesktopOnAppDetail" xml:space="preserve">
-    <value>I controlli desktop restano attivi in questa app, anche se sembra un gioco. Rimuovila per disattivarli di nuovo.</value>
+    <value>I controlli desktop restano attivi in questa app, anche quando le regole automatiche li disattiverebbero. Rimuovila per tornare al comportamento automatico.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>  <data name="ClearDesktopMapDescription" xml:space="preserve">
     <value>Riporta tutti i tasti della mappatura desktop al layout predefinito. Velocità, stick ed elenchi di app restano invariati.</value>

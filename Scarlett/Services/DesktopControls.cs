@@ -29,6 +29,10 @@ namespace Scarlett.Services
         public string? KnownGame { get; init; }
         /// <summary>That game's key (Game.Key), which <see cref="DesktopControlsSettings.OnGames"/> keeps.</summary>
         public string? KnownGameKey { get; init; }
+        /// <summary>The name of a manually added app in Scarlett's library, or null.</summary>
+        public string? KnownApp { get; init; }
+        /// <summary>That app's key (Game.Key), which <see cref="DesktopControlsSettings.LibraryAppOverrides"/> keeps.</summary>
+        public string? KnownAppKey { get; init; }
         /// <summary>The process that owns the window in front (for a Store app, the app's own process rather than its frame host).</summary>
         public int ProcessId { get; init; }
         /// <summary>That process's program, or null when it can't be read.</summary>
@@ -91,7 +95,7 @@ namespace Scarlett.Services
     /// over Windows' own surfaces that the controller drives itself (Start, Search, the notification centre).
     /// </summary>
     internal readonly record struct DesktopDecision(bool On, string Reason, string? App, bool CountsAsGame, bool CanToggle, string? GameKey = null,
-        bool PointerOnly = false);
+        bool PointerOnly = false, string? AppKey = null);
 
     /// <summary>Which arrow keys a stick in arrow-keys mode holds.</summary>
     [Flags]
@@ -204,11 +208,12 @@ namespace Scarlett.Services
             string? app = DesktopMap.AppName(facts.ProgramPath);
             bool appLike = app != null && facts.ProcessId > 4 && !facts.ScarlettInFront
                 && !GameBarPrograms.Contains(app) && app != LockScreen;
-            // A known game is turned on or off by its key; one without a key can't be (nothing to keep it under).
+            // A known game or app is changed by its library key; one without a key can't be (nothing to keep it under).
             string? game = appLike && facts.KnownGame != null ? facts.KnownGameKey : null;
-            bool canToggle = appLike && (facts.KnownGame == null || game != null);
+            string? libraryApp = appLike && facts.KnownApp != null ? facts.KnownAppKey : null;
+            bool canToggle = appLike && (facts.KnownGame == null && facts.KnownApp == null || game != null || libraryApp != null);
             bool countsAsGame = app != null && (facts.KnownGame != null || RulesKeepOff(app, facts));
-            DesktopDecision Off(string why) => new(false, why, canToggle ? app : null, countsAsGame, canToggle, game);
+            DesktopDecision Off(string why) => new(false, why, canToggle ? app : null, countsAsGame, canToggle, game, AppKey: libraryApp);
 
             if (!settings.Enabled) return Off("turned off in Settings");
             if (facts.Sleeping) return Off("sleep");
@@ -219,6 +224,11 @@ namespace Scarlett.Services
             // Game Bar navigates with the controller itself, over an app or a game alike. The toggle still acts on
             // what is behind it.
             if (facts.GameBarOnScreen) return Off("Game Bar is on screen");
+            if (libraryApp != null && settings.LibraryAppOverrides != null
+                && settings.LibraryAppOverrides.TryGetValue(libraryApp, out bool appOn))
+                return appOn
+                    ? new(true, $"turned on in {facts.KnownApp}", app, countsAsGame, true, AppKey: libraryApp)
+                    : Off($"turned off in {facts.KnownApp}");
             // A game keeps its own controls unless desktop controls were turned on for it; the app lists don't count
             // for it (its program may be a browser that is on or off as an app elsewhere).
             if (facts.KnownGame != null)
@@ -230,12 +240,12 @@ namespace Scarlett.Services
             if (GameBarPrograms.Contains(app)) return Off("Game Bar");
             if (facts.WindowClass != null && SwitcherClasses.Contains(facts.WindowClass)) return Off("Task View");
             if (Contains(settings.OffApps, app)) return Off($"turned off in {app}");
-            if (Contains(settings.OnApps, app)) return new(true, $"turned on in {app}", app, countsAsGame, true);
-            if (PointerOnlySurface(app, facts)) return new(true, $"{app}: pointer only, Windows drives the rest", app, countsAsGame, true, PointerOnly: true);
-            if (XboxTaskView(app, facts)) return new(true, "Task View in Xbox mode", app, countsAsGame, true);
+            if (Contains(settings.OnApps, app)) return new(true, $"turned on in {app}", app, countsAsGame, true, AppKey: libraryApp);
+            if (PointerOnlySurface(app, facts)) return new(true, $"{app}: pointer only, Windows drives the rest", app, countsAsGame, true, PointerOnly: true, AppKey: libraryApp);
+            if (XboxTaskView(app, facts)) return new(true, "Task View in Xbox mode", app, countsAsGame, true, AppKey: libraryApp);
             if (ControllerNative(app, facts)) return Off($"{app} takes the controller itself");
             if (LikelyGame(app, facts)) return Off($"{app} is full screen, probably a game");
-            return new(true, app, app, countsAsGame, true);
+            return new(true, app, app, countsAsGame, true, AppKey: libraryApp);
         }
 
         /// <summary>
@@ -244,6 +254,14 @@ namespace Scarlett.Services
         /// </summary>
         public static bool OnFor(DesktopControlsSettings settings, string app, bool countsAsGame) =>
             settings.Enabled && !Contains(settings.OffApps, app) && (Contains(settings.OnApps, app) || !countsAsGame);
+
+        /// <summary>Whether controls are on for a library app, honoring its explicit override before automatic app rules.</summary>
+        public static bool OnForLibraryApp(DesktopControlsSettings settings, string key, string app, bool countsAsGame)
+        {
+            if (!settings.Enabled) return false;
+            if (settings.LibraryAppOverrides != null && settings.LibraryAppOverrides.TryGetValue(key, out bool on)) return on;
+            return OnFor(settings, app, countsAsGame);
+        }
 
         /// <summary>Whether desktop controls are set to be on in a library game (by its key), by the settings alone.</summary>
         public static bool OnInGame(DesktopControlsSettings settings, string gameKey) =>

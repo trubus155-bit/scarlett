@@ -79,11 +79,11 @@ namespace Scarlett.Services
         private long _offSince = long.MinValue, _pillQuietUntil = long.MinValue;
         /// <summary>
         /// What the toggle acts on: the app or library game in front, or the last one before Scarlett or Game Bar came up.
-        /// GameKey and GameName are set for a game, which is turned on or off by its key. UI thread.
+        /// GameKey or AppKey and ItemName identify a library entry whose setting is changed by its key. UI thread.
         /// </summary>
-        private (string App, string? Path, bool CountsAsGame, string? GameKey, string? GameName)? _last;
+        private (string App, string? Path, bool CountsAsGame, string? GameKey, string? AppKey, string? ItemName)? _last;
         private int _resolvedPid = -1;
-        private Game? _resolvedGame;
+        private Game? _resolvedLibraryItem;
         /// <summary>Programs' names for people, by path (or file name), as <see cref="FriendlyName"/> found them: read once each.</summary>
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> Names = new(StringComparer.OrdinalIgnoreCase);
         private Thread? _output;
@@ -140,7 +140,7 @@ namespace Scarlett.Services
         private void Maintain()
         {
             // The library may have learned the program in front since the last look; a window may have gone full screen.
-            if (_resolvedGame == null) _resolvedPid = -1;
+            if (_resolvedLibraryItem == null) _resolvedPid = -1;
             Refresh();
         }
 
@@ -184,8 +184,9 @@ namespace Scarlett.Services
             // nothing for a game that can't be kept; the one before otherwise (Scarlett, Game Bar, the lock screen or
             // nothing in front).
             if (decision.CanToggle && decision.App != null)
-                _last = (decision.App, facts.ProgramPath, decision.CountsAsGame, decision.GameKey, decision.GameKey != null ? facts.KnownGame : null);
-            else if (facts.KnownGame != null) _last = null;
+                _last = (decision.App, facts.ProgramPath, decision.CountsAsGame, decision.GameKey, decision.AppKey,
+                    decision.GameKey != null ? facts.KnownGame : decision.AppKey != null ? facts.KnownApp : null);
+            else if (facts.KnownGame != null || facts.KnownApp != null) _last = null;
             PublishAppState(settings);
 
             if (!decision.On || decision.App == null)
@@ -289,13 +290,15 @@ namespace Scarlett.Services
         private void PublishAppState(DesktopControlsSettings settings)
         {
             Volatile.Write(ref _appState, _last is { } last
-                ? new DesktopAppState(last.App, last.GameName ?? FriendlyName(last.App, last.Path), OnFor(settings, last))
+                ? new DesktopAppState(last.App, last.ItemName ?? FriendlyName(last.App, last.Path), OnFor(settings, last))
                 : null);
         }
 
         /// <summary>Whether desktop controls are set to be on for what the toggle acts on: a game by its key, an app by the lists.</summary>
-        private static bool OnFor(DesktopControlsSettings settings, (string App, string? Path, bool CountsAsGame, string? GameKey, string? GameName) target) =>
-            target.GameKey is { } key ? DesktopControls.OnInGame(settings, key) : DesktopControls.OnFor(settings, target.App, target.CountsAsGame);
+        private static bool OnFor(DesktopControlsSettings settings, (string App, string? Path, bool CountsAsGame, string? GameKey, string? AppKey, string? ItemName) target) =>
+            target.GameKey is { } key ? DesktopControls.OnInGame(settings, key)
+            : target.AppKey is { } appKey ? DesktopControls.OnForLibraryApp(settings, appKey, target.App, target.CountsAsGame)
+            : DesktopControls.OnFor(settings, target.App, target.CountsAsGame);
 
         /// <summary>
         /// Desktop controls are set to be on in this library game. Esc is then no pause (in a browser it leaves full screen
@@ -325,14 +328,14 @@ namespace Scarlett.Services
             }
             var settings = SettingsStore.Data.DesktopControls ?? new DesktopControlsSettings();
             bool on = OnFor(settings, target);
-            var next = target.GameKey is { } key
-                ? DesktopMap.WithGame(settings, key, !on)
+            var next = target.GameKey is { } key ? DesktopMap.WithGame(settings, key, !on)
+                : target.AppKey is { } appKey ? DesktopMap.WithLibraryApp(settings, appKey, !on)
                 : DesktopMap.WithApp(settings, target.App, !on, target.CountsAsGame);
             if (!on) next.Enabled = true;
-            DebugLogger.Log($"[Desktop] turned {(on ? "off" : "on")} in {target.GameName ?? target.App} by hand");
+            DebugLogger.Log($"[Desktop] turned {(on ? "off" : "on")} in {target.ItemName ?? target.App} by hand");
             // The toggle's own pill is the one to see, not "on" from the refresh the save causes.
             _pillQuietUntil = Environment.TickCount64 + 2500;
-            string name = target.GameName ?? FriendlyName(target.App, target.Path);
+            string name = target.ItemName ?? FriendlyName(target.App, target.Path);
             DesktopControlsOverlay.ShowPill(L10n.Get("DesktopControls"),
                 name.Length == 0 ? L10n.Get("DesktopPillOff") : L10n.Format(on ? "DesktopPillOffIn0" : "DesktopPillOnIn0", name));
             SettingsStore.Data.DesktopControls = next;
@@ -485,7 +488,7 @@ namespace Scarlett.Services
             bool scarlett = pid == Environment.ProcessId && ScarlettScreens.IsScreen(window);
             string? path = scarlett || appPid <= 4 ? null : ProgramPath(appPid);
             // Looked up with the in-game menu open too, so the toggle there acts on the game behind it.
-            var game = scarlett ? null : GameInFront(appPid);
+            var libraryItem = scarlett ? null : LibraryItemInFront(appPid);
             return (window, pid, new DesktopFacts
             {
                 Sleeping = SleepCoordinator.Active,
@@ -494,8 +497,10 @@ namespace Scarlett.Services
                 ScarlettInFront = scarlett,
                 MenuOpen = menu,
                 GameBarOnScreen = CommandCenterBridge.GameBarOnScreen,
-                KnownGame = game?.Name,
-                KnownGameKey = game?.Key,
+                KnownGame = libraryItem is { IsApp: false } ? libraryItem.Name : null,
+                KnownGameKey = libraryItem is { IsApp: false } ? libraryItem.Key : null,
+                KnownApp = libraryItem is { IsApp: true } ? libraryItem.Name : null,
+                KnownAppKey = libraryItem is { IsApp: true } ? libraryItem.Key : null,
                 ProcessId = appPid,
                 ProgramPath = path,
                 WindowClass = windowClass,
@@ -528,15 +533,15 @@ namespace Scarlett.Services
             });
         }
 
-        /// <summary>The game whose window is in front, looked up again only when the process changes.</summary>
-        private Game? GameInFront(int pid)
+        /// <summary>The library item whose window is in front, looked up again only when the process changes.</summary>
+        private Game? LibraryItemInFront(int pid)
         {
             if (pid != _resolvedPid)
             {
                 _resolvedPid = pid;
-                _resolvedGame = PowerService.GameForForegroundProcess(pid);
+                _resolvedLibraryItem = PowerService.GameOrAppForForegroundProcess(pid);
             }
-            return _resolvedGame;
+            return _resolvedLibraryItem;
         }
 
         private static string ClassName(IntPtr hwnd)

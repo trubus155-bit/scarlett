@@ -6979,11 +6979,11 @@ Menu · M    Exibir · V</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
   <data name="DesktopOffAppDetail" xml:space="preserve">
-    <value>Os controles de área de trabalho ficam desativados com este app em primeiro plano. Remova-o para que voltem a ativar nele.</value>
+    <value>Os controles de área de trabalho ficam forçados como desativados neste app. Remova-o para voltar ao comportamento automático.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
   <data name="DesktopOnAppDetail" xml:space="preserve">
-    <value>Os controles de área de trabalho ficam ativados neste app, mesmo parecendo um jogo. Remova-o para que voltem a desativar nele.</value>
+    <value>Os controles de área de trabalho ficam ativados neste app, mesmo quando as regras automáticas os desativariam. Remova-o para voltar ao comportamento automático.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
   <data name="DesktopInGame" xml:space="preserve">
@@ -6993,6 +6993,12 @@ Menu · M    Exibir · V</value>
   <data name="DesktopInGameDetail" xml:space="preserve">
     <value>O controle funciona como mouse e teclado com este jogo em primeiro plano, no lugar dos controles dele. Para um navegador ou outro app adicionado à aba Jogos.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
+  </data>
+  <data name="DesktopInApp" xml:space="preserve">
+    <value>Controles de área de trabalho neste app</value>
+  </data>
+  <data name="DesktopInAppDetail" xml:space="preserve">
+    <value>Escolha se este app da Biblioteca usa os controles de área de trabalho. Sem uma substituição, valem as regras automáticas; remova-a em Configurações → Controles de área de trabalho para voltar ao comportamento automático.</value>
   </data>
   <data name="DesktopOnGameDetail" xml:space="preserve">
     <value>Os controles de área de trabalho estão ativos neste jogo no lugar dos controles dele. Remova para devolver os controles ao jogo.</value>

@@ -7000,11 +7000,11 @@
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
   <data name="DesktopOffAppDetail" xml:space="preserve">
-    <value>Desktop controls stay off while this app is in front. Remove it to let them switch on there again.</value>
+    <value>Desktop controls are forced off for this app. Remove it to return to automatic behavior.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
   <data name="DesktopOnAppDetail" xml:space="preserve">
-    <value>Desktop controls stay on in this app, though it looks like a game. Remove it to have them switch off there again.</value>
+    <value>Desktop controls stay on in this app, even when automatic rules would switch them off. Remove it to return to automatic behavior.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
   <data name="DesktopInGame" xml:space="preserve">
@@ -7014,6 +7014,12 @@
   <data name="DesktopInGameDetail" xml:space="preserve">
     <value>The controller works as mouse and keyboard while this game is in front, instead of its own controls. For a browser or another app added to the Games tab.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
+  </data>
+  <data name="DesktopInApp" xml:space="preserve">
+    <value>Desktop controls in this app</value>
+  </data>
+  <data name="DesktopInAppDetail" xml:space="preserve">
+    <value>Choose whether this library app uses desktop controls. With no override, automatic app rules decide; remove its override in Settings → Desktop controls to return to automatic behavior.</value>
   </data>
   <data name="DesktopOnGameDetail" xml:space="preserve">
     <value>Desktop controls are on in this game instead of its own controls. Remove it to give the game its controls back.</value>

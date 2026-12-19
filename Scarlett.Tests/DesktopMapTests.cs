@@ -133,6 +133,24 @@ namespace Scarlett.Tests
         }
 
         [Fact]
+        public void LibraryAppOverrideIsIndependentAndCanBeRemovedToRestoreAutomaticBehavior()
+        {
+            var s = new DesktopControlsSettings();
+            var off = DesktopMap.WithLibraryApp(s, "manual:brave", on: false);
+            Assert.False(off.LibraryAppOverrides["manual:brave"]);
+            Assert.Empty(s.LibraryAppOverrides);
+
+            var on = DesktopMap.WithLibraryApp(off, "manual:brave", on: true);
+            Assert.True(on.LibraryAppOverrides["manual:brave"]);
+            Assert.False(off.LibraryAppOverrides["manual:brave"]);
+
+            var copy = on.Copy();
+            Assert.NotSame(on.LibraryAppOverrides, copy.LibraryAppOverrides);
+            copy.LibraryAppOverrides.Remove("manual:brave");
+            Assert.True(on.LibraryAppOverrides["manual:brave"]);
+        }
+
+        [Fact]
         public void SpeedsSnapToTheirSteps()
         {
             Assert.Equal(50, DesktopMap.Speed(52));

@@ -6985,11 +6985,11 @@ X / Y · X / Y
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
   <data name="DesktopOffAppDetail" xml:space="preserve">
-    <value>تبقى عناصر تحكم سطح المكتب متوقفة ما دام هذا التطبيق في المقدمة. أزله لتعود إلى العمل فيه.</value>
+    <value>يتم فرض إيقاف عناصر تحكم سطح المكتب لهذا التطبيق. أزله للعودة إلى السلوك التلقائي.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
   <data name="DesktopOnAppDetail" xml:space="preserve">
-    <value>تبقى عناصر تحكم سطح المكتب قيد التشغيل في هذا التطبيق، رغم أنه يبدو كلعبة. أزله لتتوقف فيه مجددًا.</value>
+    <value>تبقى عناصر تحكم سطح المكتب قيد التشغيل في هذا التطبيق حتى عندما كانت القواعد التلقائية ستوقفها. أزله للعودة إلى السلوك التلقائي.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
   <data name="DesktopInGame" xml:space="preserve">
@@ -6999,6 +6999,12 @@ X / Y · X / Y
   <data name="DesktopInGameDetail" xml:space="preserve">
     <value>تعمل وحدة التحكم كماوس ولوحة مفاتيح ما دامت هذه اللعبة في المقدمة، بدلًا من عناصر التحكم الخاصة بها. مخصص للمتصفح أو أي تطبيق آخر مضاف إلى علامة تبويب الألعاب.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
+  </data>
+  <data name="DesktopInApp" xml:space="preserve">
+    <value>عناصر تحكم سطح المكتب في هذا التطبيق</value>
+  </data>
+  <data name="DesktopInAppDetail" xml:space="preserve">
+    <value>اختر ما إذا كان هذا التطبيق في المكتبة يستخدم عناصر تحكم سطح المكتب. عند عدم وجود تجاوز، تحدد القواعد التلقائية ذلك؛ أزل التجاوز من الإعدادات ← عناصر تحكم سطح المكتب للعودة إلى السلوك التلقائي.</value>
   </data>
   <data name="DesktopOnGameDetail" xml:space="preserve">
     <value>عناصر تحكم سطح المكتب قيد التشغيل في هذه اللعبة بدلًا من عناصر التحكم الخاصة بها. أزلها لتعيد إلى اللعبة عناصر تحكمها.</value>

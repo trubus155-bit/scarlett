@@ -34,6 +34,8 @@ namespace Scarlett.Models
         /// known until it has run.
         /// </summary>
         public List<string> OnGames { get; set; } = new();
+        /// <summary>Whether desktop controls are forced on or off for a library app, by Game.Key; missing entries use the automatic rules.</summary>
+        public Dictionary<string, bool> LibraryAppOverrides { get; set; } = new();
         /// <summary>The layout card was shown once, the first time desktop controls switched on.</summary>
         public bool IntroShown { get; set; }
         /// <summary>
@@ -51,7 +53,8 @@ namespace Scarlett.Models
         {
             Enabled = Enabled, PointerSpeed = PointerSpeed, ScrollSpeed = ScrollSpeed, LeftStick = LeftStick, RightStick = RightStick,
             Map = Copy(Map), OffApps = new List<string>(OffApps ?? new()), OnApps = new List<string>(OnApps ?? new()),
-            OnGames = new List<string>(OnGames ?? new()), IntroShown = IntroShown,
+            OnGames = new List<string>(OnGames ?? new()), LibraryAppOverrides = new Dictionary<string, bool>(LibraryAppOverrides ?? new()),
+            IntroShown = IntroShown,
             AimAssistStrength = AimAssistStrength, AimAssist = AimAssist, AimAssistOutline = AimAssistOutline,
         };
 
