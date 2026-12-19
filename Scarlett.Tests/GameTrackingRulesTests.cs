@@ -92,6 +92,24 @@ namespace Scarlett.Tests
         }
 
         [Fact]
+        public void FolderTrackingYieldsSplashToVisibleLaunchedProcessWindow()
+        {
+            Assert.Equal(FolderTrackingSplashAction.YieldToLauncher,
+                GameTrackingRules.GetFolderTrackingSplashAction(true, true, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(15)));
+        }
+
+        [Fact]
+        public void FolderTrackingDismissesSplashAfterVisibilityTimeoutWithoutYieldingFocus()
+        {
+            Assert.Equal(FolderTrackingSplashAction.Keep,
+                GameTrackingRules.GetFolderTrackingSplashAction(true, false, TimeSpan.FromSeconds(14), TimeSpan.FromSeconds(15)));
+            Assert.Equal(FolderTrackingSplashAction.Dismiss,
+                GameTrackingRules.GetFolderTrackingSplashAction(true, false, TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(15)));
+            Assert.Equal(FolderTrackingSplashAction.Keep,
+                GameTrackingRules.GetFolderTrackingSplashAction(false, false, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(15)));
+        }
+
+        [Fact]
         public void MissingOrInvalidFoldersDoNotMatchProcesses()
         {
             using var temp = new TemporaryFolder();

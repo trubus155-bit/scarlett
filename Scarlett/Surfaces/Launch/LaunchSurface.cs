@@ -154,6 +154,8 @@ namespace Scarlett.Surfaces
             var coveredBy = new HashSet<IntPtr>();
             bool saidMinimized = false;
             bool steppedAside = false;
+            bool folderSplashDismissed = false;
+            bool launcherWindowYielded = false;
             LaunchMonitor? monitor = null;
             // Apps have no launchers or anti-cheat to hide, so their loading screen never holds the front: it steps aside
             // for whatever the player (or the app) brings up, and gives up soon if nothing shows.
@@ -209,6 +211,37 @@ namespace Scarlett.Surfaces
                         await Task.Delay(300);
                         break;
                     }
+
+                    var splashAction = GameTrackingRules.GetFolderTrackingSplashAction(
+                        monitor.IsFolderTracking,
+                        monitor.LaunchedProcessWindow != IntPtr.Zero,
+                        monitor.Elapsed,
+                        TimeSpan.FromSeconds(15));
+                    if (splashAction == FolderTrackingSplashAction.YieldToLauncher)
+                    {
+                        if (!folderSplashDismissed)
+                        {
+                            folderSplashDismissed = true;
+                            ReleaseSurfaced();
+                            ReleaseLoadingWindow();
+                            _gamePage.ShowPageAgain();
+                            DebugLogger.Log($"[Launch] {g.Name}: yielding splash to the launched process window");
+                        }
+                        if (!launcherWindowYielded)
+                        {
+                            LaunchMonitor.BringToFront(monitor.LaunchedProcessWindow);
+                            launcherWindowYielded = true;
+                        }
+                    }
+                    else if (splashAction == FolderTrackingSplashAction.Dismiss && !folderSplashDismissed)
+                    {
+                        folderSplashDismissed = true;
+                        ReleaseSurfaced();
+                        ReleaseLoadingWindow();
+                        _gamePage.ShowPageAgain();
+                        DebugLogger.Log($"[Launch] {g.Name}: hiding splash after waiting 15 seconds for the tracked process");
+                    }
+                    if (folderSplashDismissed) continue;
 
                     if (app)
                     {

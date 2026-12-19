@@ -4,12 +4,27 @@ using System.IO;
 
 namespace Scarlett.Services.Library
 {
+    internal enum FolderTrackingSplashAction
+    {
+        Keep,
+        Dismiss,
+        YieldToLauncher,
+    }
+
     public static class GameTrackingRules
     {
         public static bool IsValidInitialDelay(int milliseconds) => milliseconds >= 0;
         public static bool IsValidFrequency(int milliseconds) => milliseconds > 0;
         public static bool IsDelayElapsed(DateTime startedAt, int delayMs, DateTime now) =>
             IsValidInitialDelay(delayMs) && now - startedAt >= TimeSpan.FromMilliseconds(delayMs);
+
+        internal static FolderTrackingSplashAction GetFolderTrackingSplashAction(bool folderTracking,
+            bool launchedProcessWindowVisible, TimeSpan elapsed, TimeSpan visibilityTimeout)
+        {
+            if (!folderTracking) return FolderTrackingSplashAction.Keep;
+            if (launchedProcessWindowVisible) return FolderTrackingSplashAction.YieldToLauncher;
+            return elapsed >= visibilityTimeout ? FolderTrackingSplashAction.Dismiss : FolderTrackingSplashAction.Keep;
+        }
 
         public static bool TryNormalizeFolder(string? folder, out string normalized)
         {

@@ -106,6 +106,7 @@ namespace Scarlett.Services
         private readonly DateTime _trackingStartedAt;
         private readonly int _initialTrackingDelayMs;
         private readonly int _trackingFrequencyMs;
+        private readonly uint? _launchedProcessPid;
         /// <summary>The exact programs a title added by hand runs as (see <see cref="LaunchIdentity.Programs"/>).</summary>
         private readonly IReadOnlyList<string> _programs;
         /// <summary>
@@ -180,6 +181,8 @@ namespace Scarlett.Services
             _trackingStartedAt = launchedAt ?? _started;
             _initialTrackingDelayMs = tracking.InitialTrackingDelayMs;
             _trackingFrequencyMs = tracking.TrackingFrequencyMs;
+            if (_folderTracking && rootProcess is int launchedPid && launchedPid > 4)
+                _launchedProcessPid = (uint)launchedPid;
             if (_folderTracking) GameTrackingOptions.BeginSession(game, _trackingStartedAt);
             var package = LaunchIdentity.PackageFamily(game);
             _launchedAt = (launchedAt ?? _started) - TimeSpan.FromSeconds(1);
@@ -199,6 +202,7 @@ namespace Scarlett.Services
         public TimeSpan Elapsed => DateTime.UtcNow - _started;
         public bool IsFolderTracking => _folderTracking;
         public int TrackingFrequencyMs => _trackingFrequencyMs;
+        public IntPtr LaunchedProcessWindow { get; private set; }
 
         /// <summary>
         /// The program whose window was handed over as the game: for a title added by hand, what it really runs as. Null
@@ -538,6 +542,7 @@ namespace Scarlett.Services
             _xboxApp = IntPtr.Zero;
             bool watchXboxApp = _game.Source == GameSource.Xbox && !_game.IsApp;
             _minimizedGameWindow = IntPtr.Zero;
+            LaunchedProcessWindow = IntPtr.Zero;
             var now = DateTime.UtcNow;
             var visible = new HashSet<IntPtr>();
             var others = new List<IntPtr>();
@@ -546,6 +551,7 @@ namespace Scarlett.Services
             {
                 if (!IsWindowVisible(hwnd)) return true;
                 GetWindowThreadProcessId(hwnd, out uint pid);
+                bool launchedProcessWindow = _folderTracking && _launchedProcessPid == pid;
                 if (!gamePids.Contains(pid) && HostedAppProcess(hwnd) is uint hosted) pid = hosted;
                 bool fromGame = gamePids.Contains(pid);
                 bool fromLauncher = launcherPids.TryGetValue(pid, out var launcherName);
@@ -565,10 +571,12 @@ namespace Scarlett.Services
                 }
                 bool fromFolderLauncher = !fromGame && !fromLauncher && _folderLaunchers.Contains(pid);
                 if (fromFolderLauncher) { fromLauncher = true; launcherName = _game.Name; }
-                if (!fromGame && !fromLauncher && _game.Source != GameSource.Xbox) return true;
+                if (!fromGame && !fromLauncher && _game.Source != GameSource.Xbox && !launchedProcessWindow) return true;
                 if (!GetWindowRect(hwnd, out var r)) return true;
                 int w = r.Right - r.Left, h = r.Bottom - r.Top;
                 if (w < 120 || h < 60) return true; // tray helpers, tooltips
+                if (launchedProcessWindow) LaunchedProcessWindow = hwnd;
+                if (!fromGame && !fromLauncher && _game.Source != GameSource.Xbox) return true;
                 var className = ClassName(hwnd);
                 if (className.Equals("GAMINGSERVICESUI_HOSTING_WINDOW_CLASS", StringComparison.OrdinalIgnoreCase))
                 {
