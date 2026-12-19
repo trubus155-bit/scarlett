@@ -114,6 +114,9 @@ namespace Scarlett.Surfaces
                         Adjust = _ => ToggleLivingRoomStartup() }
                     : new() { Label = L10n.Get("StartInXboxModeAtSignIn"), Glyph = "", Detail = L10n.Get("WindowsFullScreenExperienceSetting"),
                         IsOn = () => StartupToXboxMode, Adjust = _ => StartupToXboxMode = !StartupToXboxMode },
+                new() { Label = L10n.Get("RunAsAdministrator"), Glyph = "\uE72E",
+                    Detail = L10n.Get("RunAsAdministratorDescription"), IsOn = () => AdministratorMode.IsElevated,
+                    Adjust = _ => AdministratorMode.Toggle(Host) },
                 new() { Label = L10n.Get("ScarlettIsTheHomeApp"), Glyph = "", Fact = true, Detail = L10n.Get("ScarlettIsTheHomeAppDescription"),
                     Value = () => XboxMode.IsScarlettHomeApp ? L10n.Get("Yes") : L10n.Get("No") },
             };

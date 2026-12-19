@@ -109,6 +109,8 @@ handheld to sleep with almost no battery drain, and change how it all looks with
   too. Apps you add to the Library have a per-app override in **Options**; games can use them instead of their own
   controls, so a browser added to the Library can be frozen and resumed like any game. An explicit app-on override
   can bypass another app's controller-owner guard, which may cause input conflicts if both apps use the same controller.
+  **Settings → System → Run as administrator** restarts Scarlett elevated for the current session, so it can control
+  elevated apps and open its controller menu over elevated games; the next launch and sign-in startup are unchanged.
 - **Controllers.** Xbox-compatible controllers, and initial support for the DualSense and DualSense Edge over USB
   or Bluetooth with their own button prompts (button remapping and desktop controls still read Xbox-compatible
   controllers only). With another controller connected, Scarlett can switch the built-in controls off so the other

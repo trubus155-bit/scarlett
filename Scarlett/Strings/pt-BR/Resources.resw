@@ -1525,6 +1525,22 @@
     <value>O Scarlett é uma tela inicial para o modo Xbox do Windows (a experiência em tela cheia). Ative o modo Xbox com a Xbox Full Screen Experience Tool e abra o Scarlett novamente.</value>
     <comment>SetupPage.xaml.cs</comment>
   </data>
+  <data name="RunAsAdministrator" xml:space="preserve">
+    <value>Executar como administrador</value>
+    <comment>SystemSettingsRows.cs</comment>
+  </data>
+  <data name="RunAsAdministratorDescription" xml:space="preserve">
+    <value>Reinicia o Scarlett como administrador nesta sessão. O Windows solicitará aprovação do UAC. A inicialização no login não muda.</value>
+    <comment>SystemSettingsRows.cs</comment>
+  </data>
+  <data name="AdministratorLaunchCancelled" xml:space="preserve">
+    <value>A inicialização como administrador foi cancelada.</value>
+    <comment>AdministratorMode.cs</comment>
+  </data>
+  <data name="AdministratorLaunchFailed" xml:space="preserve">
+    <value>Não foi possível reiniciar o Scarlett com permissões diferentes.</value>
+    <comment>AdministratorMode.cs</comment>
+  </data>
   <data name="ScarlettIsTheHomeApp" xml:space="preserve">
     <value>O Scarlett é o app inicial</value>
     <comment>ShellPage.Settings.cs</comment>

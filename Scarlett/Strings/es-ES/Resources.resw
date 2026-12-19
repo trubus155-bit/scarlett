@@ -390,6 +390,10 @@
   <data name="ScarlettCanFetchArtworkFromStores" xml:space="preserve"><value>Scarlett puede obtener imágenes de las tiendas sin una clave de SteamGridDB.</value></data>
   <data name="ScarlettCanSuspendCurrentGameWhen" xml:space="preserve"><value>Scarlett puede suspender el juego actual cuando cambias y reanudarlo donde lo dejaste.</value></data>
   <data name="ScarlettHomeScreenWindowsXboxMode" xml:space="preserve"><value>Scarlett es una pantalla de inicio para el modo Xbox de Windows (la experiencia a pantalla completa). Activa el modo Xbox con la Xbox Full Screen Experience Tool y vuelve a abrir Scarlett.</value></data>
+  <data name="RunAsAdministrator" xml:space="preserve"><value>Ejecutar como administrador</value></data>
+  <data name="RunAsAdministratorDescription" xml:space="preserve"><value>Reinicia Scarlett como administrador durante esta sesión. Windows pedirá autorización UAC. El inicio de sesión no cambia.</value></data>
+  <data name="AdministratorLaunchCancelled" xml:space="preserve"><value>Se canceló el inicio como administrador.</value></data>
+  <data name="AdministratorLaunchFailed" xml:space="preserve"><value>No se pudo reiniciar Scarlett con otros permisos.</value></data>
   <data name="ScarlettIsTheHomeApp" xml:space="preserve"><value>Scarlett es la app de inicio</value></data>
   <data name="ScarlettIsTheHomeAppDescription" xml:space="preserve"><value>Indica si Windows usa Scarlett como app de inicio del modo Xbox.</value></data>
   <data name="ScarlettSetsTheseExactLimitsWhile" xml:space="preserve"><value>Scarlett fija estos límites exactos mientras el juego se ejecuta (el control de energía de Armoury Crate está desactivado).</value></data>

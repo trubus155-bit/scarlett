@@ -865,6 +865,18 @@
   </data>  <data name="Scarlett0IsAvailable" xml:space="preserve">
     <value>Scarlett {0} è disponibile</value>
     <comment>Keep the numbered placeholders when translating.  ShellPage.xaml.cs</comment>
+  </data>  <data name="RunAsAdministrator" xml:space="preserve">
+    <value>Esegui come amministratore</value>
+    <comment>SystemSettingsRows.cs</comment>
+  </data>  <data name="RunAsAdministratorDescription" xml:space="preserve">
+    <value>Riavvia Scarlett come amministratore per questa sessione. Windows chiederà l'autorizzazione UAC. L'avvio all'accesso non cambia.</value>
+    <comment>SystemSettingsRows.cs</comment>
+  </data>  <data name="AdministratorLaunchCancelled" xml:space="preserve">
+    <value>Avvio come amministratore annullato.</value>
+    <comment>AdministratorMode.cs</comment>
+  </data>  <data name="AdministratorLaunchFailed" xml:space="preserve">
+    <value>Impossibile riavviare Scarlett con autorizzazioni diverse.</value>
+    <comment>AdministratorMode.cs</comment>
   </data>  <data name="ScarlettIsTheHomeApp" xml:space="preserve">
     <value>Scarlett è la home app</value>
     <comment>ShellPage.Settings.cs</comment>

@@ -1529,6 +1529,22 @@
     <value>Scarlett 是 Windows Xbox 模式（全屏体验）的主屏幕。使用 Xbox 全屏体验工具 开启 Xbox 模式，然后再次打开 Scarlett。</value>
     <comment>SetupPage.xaml.cs</comment>
   </data>
+  <data name="RunAsAdministrator" xml:space="preserve">
+    <value>以管理员身份运行</value>
+    <comment>SystemSettingsRows.cs</comment>
+  </data>
+  <data name="RunAsAdministratorDescription" xml:space="preserve">
+    <value>在本次运行中以管理员身份重启 Scarlett。Windows 会请求 UAC 授权，不会更改登录时的启动方式。</value>
+    <comment>SystemSettingsRows.cs</comment>
+  </data>
+  <data name="AdministratorLaunchCancelled" xml:space="preserve">
+    <value>已取消以管理员身份启动。</value>
+    <comment>AdministratorMode.cs</comment>
+  </data>
+  <data name="AdministratorLaunchFailed" xml:space="preserve">
+    <value>无法以不同权限重启 Scarlett。</value>
+    <comment>AdministratorMode.cs</comment>
+  </data>
   <data name="ScarlettIsTheHomeApp" xml:space="preserve">
     <value>Scarlett 是主应用</value>
     <comment>ShellPage.Settings.cs</comment>

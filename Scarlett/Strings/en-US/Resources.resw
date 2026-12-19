@@ -1529,6 +1529,22 @@
     <value>Scarlett is a home screen for Windows' Xbox mode (the full screen experience). Turn Xbox mode on with the Xbox Full Screen Experience Tool, then open Scarlett again.</value>
     <comment>SetupPage.xaml.cs</comment>
   </data>
+  <data name="RunAsAdministrator" xml:space="preserve">
+    <value>Run as administrator</value>
+    <comment>SystemSettingsRows.cs</comment>
+  </data>
+  <data name="RunAsAdministratorDescription" xml:space="preserve">
+    <value>Restart Scarlett with administrator privileges for this session. Windows will ask for UAC approval. This does not change sign-in startup.</value>
+    <comment>SystemSettingsRows.cs</comment>
+  </data>
+  <data name="AdministratorLaunchCancelled" xml:space="preserve">
+    <value>Administrator launch was cancelled.</value>
+    <comment>AdministratorMode.cs</comment>
+  </data>
+  <data name="AdministratorLaunchFailed" xml:space="preserve">
+    <value>Could not restart Scarlett with different privileges.</value>
+    <comment>AdministratorMode.cs</comment>
+  </data>
   <data name="ScarlettIsTheHomeApp" xml:space="preserve">
     <value>Scarlett is the home app</value>
     <comment>ShellPage.Settings.cs</comment>

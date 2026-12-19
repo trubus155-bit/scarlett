@@ -5,6 +5,10 @@ release tags are `v<version>` (for example `v0.1.0`), which the in-app update ch
 
 ## Unreleased
 
+- **Run Scarlett as administrator for the current session.** Settings → System → Run as administrator restarts
+  Scarlett through Windows' UAC elevation flow, so desktop controls can work over elevated apps and controller shortcuts
+  can open Quick Resume over elevated games. This is session-only and does not change sign-in startup.
+
 ## 0.2.8 (2026-12-17)
 
 - **Report a problem from Settings.** Settings → Updates and about → Troubleshooting → Report a problem sends a report

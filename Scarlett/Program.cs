@@ -15,8 +15,6 @@ namespace Scarlett
     /// </summary>
     public static class Program
     {
-        private const string InstanceKey = "Scarlett";
-
         [STAThread]
         public static int Main(string[] args)
         {
@@ -37,7 +35,8 @@ namespace Scarlett
             DebugLogger.Log($"=== Start: {activation.Kind}, tab={request.Tab ?? "-"}, link={request.FromLink}{(arguments.SafeMode ? ", safe mode" : "")}" +
                 $"{(request.ThemeFile != null ? ", package file" : "")} ===");
 
-            var primary = AppInstance.FindOrRegisterForKey(InstanceKey);
+            // A standard and an elevated Scarlett need separate instance keys while the user switches privileges.
+            var primary = AppInstance.FindOrRegisterForKey("Scarlett-" + (AdministratorMode.IsElevated ? "Administrator" : "Standard"));
             if (!primary.IsCurrent)
             {
                 try

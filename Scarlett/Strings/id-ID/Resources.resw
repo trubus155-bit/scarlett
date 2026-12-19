@@ -1479,6 +1479,22 @@
     <value>Scarlett adalah layar utama untuk Mode Xbox Windows (Pengalaman Layar Penuh). Gunakan Alat Pengalaman Layar Penuh Xbox untuk mengaktifkan Mode Xbox, lalu buka kembali Scarlett.</value>
     <comment>SetupPage.xaml.cs</comment>
   </data>
+  <data name="RunAsAdministrator" xml:space="preserve">
+    <value>Jalankan sebagai administrator</value>
+    <comment>SystemSettingsRows.cs</comment>
+  </data>
+  <data name="RunAsAdministratorDescription" xml:space="preserve">
+    <value>Mulai ulang Scarlett sebagai administrator untuk sesi ini. Windows akan meminta persetujuan UAC. Pengaturan mulai saat masuk tidak berubah.</value>
+    <comment>SystemSettingsRows.cs</comment>
+  </data>
+  <data name="AdministratorLaunchCancelled" xml:space="preserve">
+    <value>Peluncuran sebagai administrator dibatalkan.</value>
+    <comment>AdministratorMode.cs</comment>
+  </data>
+  <data name="AdministratorLaunchFailed" xml:space="preserve">
+    <value>Scarlett tidak dapat dimulai ulang dengan hak akses berbeda.</value>
+    <comment>AdministratorMode.cs</comment>
+  </data>
   <data name="ScarlettIsTheHomeApp" xml:space="preserve">
     <value>Scarlett adalah Aplikasi Utama</value>
     <comment>ShellPage.Settings.cs</comment>

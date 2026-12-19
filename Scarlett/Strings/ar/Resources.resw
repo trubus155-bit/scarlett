@@ -1529,6 +1529,22 @@
     <value>يمكن أن يكون Scarlett الشاشة الرئيسية لوضع Xbox في Windows (تجربة ملء الشاشة). شغّل وضع Xbox باستخدام Xbox Full Screen Experience Tool، ثم افتح Scarlett مرة أخرى.</value>
     <comment>SetupPage.xaml.cs</comment>
   </data>
+  <data name="RunAsAdministrator" xml:space="preserve">
+    <value>التشغيل كمسؤول</value>
+    <comment>SystemSettingsRows.cs</comment>
+  </data>
+  <data name="RunAsAdministratorDescription" xml:space="preserve">
+    <value>أعد تشغيل Scarlett كمسؤول لهذه الجلسة. سيطلب Windows موافقة UAC. لن يتغير بدء التشغيل عند تسجيل الدخول.</value>
+    <comment>SystemSettingsRows.cs</comment>
+  </data>
+  <data name="AdministratorLaunchCancelled" xml:space="preserve">
+    <value>تم إلغاء التشغيل كمسؤول.</value>
+    <comment>AdministratorMode.cs</comment>
+  </data>
+  <data name="AdministratorLaunchFailed" xml:space="preserve">
+    <value>تعذرت إعادة تشغيل Scarlett بصلاحيات مختلفة.</value>
+    <comment>AdministratorMode.cs</comment>
+  </data>
   <data name="ScarlettIsTheHomeApp" xml:space="preserve">
     <value>التطبيق الرئيسي هو Scarlett</value>
     <comment>ShellPage.Settings.cs</comment>
