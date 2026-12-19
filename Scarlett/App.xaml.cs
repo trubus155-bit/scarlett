@@ -150,6 +150,7 @@ namespace Scarlett
             _window = new MainWindow();
             _ui = _window.DispatcherQueue;
             _window.Activate();
+            AdministratorMode.SignalReady();
             return _window;
         }
 

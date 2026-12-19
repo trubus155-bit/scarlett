@@ -7,7 +7,8 @@ release tags are `v<version>` (for example `v0.1.0`), which the in-app update ch
 
 - **Run Scarlett as administrator for the current session.** Settings → System → Run as administrator restarts
   Scarlett through Windows' UAC elevation flow, so desktop controls can work over elevated apps and controller shortcuts
-  can open Quick Resume over elevated games. This is session-only and does not change sign-in startup.
+  can open Quick Resume over elevated games. The handoff uses the package app identity and keeps the current instance
+  open until the replacement window is ready. This is session-only and does not change sign-in startup.
 
 ## 0.2.8 (2026-12-17)
 
