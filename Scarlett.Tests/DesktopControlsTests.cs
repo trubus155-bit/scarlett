@@ -49,6 +49,39 @@ namespace Scarlett.Tests
         }
 
         [Fact]
+        public void ExplicitLibraryAppOnOverrideCanUseControlsWhileAnotherAppOwnsTheController()
+        {
+            var app = Edge with { KnownApp = "Brave Browser", KnownAppKey = "manual:brave", ControllerHolder = "Armoury Crate" };
+            Assert.Equal("Armoury Crate has the controller", Decide(app).Reason);
+
+            var settings = new DesktopControlsSettings();
+            settings.LibraryAppOverrides["manual:brave"] = true;
+            var forcedOn = Decide(app, settings);
+            Assert.True(forcedOn.On);
+            Assert.Contains("Armoury Crate has the controller", forcedOn.Reason);
+
+            settings.LibraryAppOverrides["manual:brave"] = false;
+            Assert.False(Decide(app, settings).On);
+
+            var ordinaryApp = Edge with { ControllerHolder = "Armoury Crate" };
+            settings.OnApps.Add("msedge.exe");
+            Assert.True(Decide(ordinaryApp, settings).On);
+            settings.OffApps.Add("msedge.exe");
+            Assert.False(Decide(ordinaryApp, settings).On);
+        }
+
+        [Fact]
+        public void ControllerOwnerStillBlocksGamesEvenWhenDesktopControlsWereEnabledForThatGame()
+        {
+            var game = Edge with { KnownGame = "Hades", KnownGameKey = "steam:hades", ControllerHolder = "Armoury Crate" };
+            var settings = new DesktopControlsSettings();
+            settings.OnGames.Add("steam:hades");
+
+            Assert.False(Decide(game, settings).On);
+            Assert.Equal("Armoury Crate has the controller", Decide(game, settings).Reason);
+        }
+
+        [Fact]
         public void TurnedOffInSettingsComesFirst()
         {
             var d = Decide(Edge with { Sleeping = true }, new DesktopControlsSettings { Enabled = false });

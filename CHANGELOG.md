@@ -1492,8 +1492,10 @@ Only on with Settings → Updates and about → Update channel set to Experiment
   File Explorer, the Windows desktop) the right stick moves the pointer, the left stick scrolls, the triggers click,
   A is Enter, B is Escape, X opens the touch keyboard, the bumpers go back and forward and the D-pad is the arrow
   keys. Desktop controls switch on by themselves outside games and off in games, in Scarlett and in apps that take
-  the controller themselves. Holding Menu shows the layout, and each app can be turned on or off from there, from
-  the Command Center widget, or with a hold shortcut. Every button can be changed on the new **Desktop map**, and
+  the controller themselves. An explicit app-on override can bypass another controller app's ownership guard for that
+  app, which may cause conflicting input if both apps use the same controller. Holding Menu shows the layout; each app
+  can be turned on or off there, from the Command Center widget, or with a hold shortcut. Every button can be changed on
+  the new **Desktop map**, and
   speeds, stick modes and the per-app lists are in **Settings → Desktop controls**. Suggested by C on Discord and
   [u/Eminenze2](https://www.reddit.com/user/Eminenze2) on Reddit.
 - **Aim assist for desktop controls (experimental, off by default).** A strength slider in **Settings → Desktop

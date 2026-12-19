@@ -218,34 +218,46 @@ namespace Scarlett.Services
             if (!settings.Enabled) return Off("turned off in Settings");
             if (facts.Sleeping) return Off("sleep");
             if (!facts.OnboardingDone) return Off("setup isn't finished");
-            if (facts.ControllerHolder != null) return Off($"{facts.ControllerHolder} has the controller");
             if (facts.ScarlettInFront) return Off("Scarlett is in front");
             if (facts.MenuOpen) return Off("menu open");
             // Game Bar navigates with the controller itself, over an app or a game alike. The toggle still acts on
             // what is behind it.
             if (facts.GameBarOnScreen) return Off("Game Bar is on screen");
-            if (libraryApp != null && settings.LibraryAppOverrides != null
-                && settings.LibraryAppOverrides.TryGetValue(libraryApp, out bool appOn))
-                return appOn
-                    ? new(true, $"turned on in {facts.KnownApp}", app, countsAsGame, true, AppKey: libraryApp)
-                    : Off($"turned off in {facts.KnownApp}");
-            // A game keeps its own controls unless desktop controls were turned on for it; the app lists don't count
-            // for it (its program may be a browser that is on or off as an app elsewhere).
+            if (facts.ProcessId <= 4 || app == null) return Off("nothing readable in front");
+            string program = app;
+            if (program == LockScreen) return Off("lock screen");
+            if (GameBarPrograms.Contains(program)) return Off("Game Bar");
+            if (facts.WindowClass != null && SwitcherClasses.Contains(facts.WindowClass)) return Off("Task View");
+            // A game still belongs to the controller-owning app; only an explicit app opt-in can bypass that guard.
             if (facts.KnownGame != null)
+            {
+                if (facts.ControllerHolder != null) return Off($"{facts.ControllerHolder} has the controller");
                 return game != null && Contains(settings.OnGames, game)
                     ? new(true, $"turned on in {facts.KnownGame}", app, true, true, game)
                     : Off($"{facts.KnownGame} is a game");
-            if (facts.ProcessId <= 4 || app == null) return Off("nothing readable in front");
-            if (app == LockScreen) return Off("lock screen");
-            if (GameBarPrograms.Contains(app)) return Off("Game Bar");
-            if (facts.WindowClass != null && SwitcherClasses.Contains(facts.WindowClass)) return Off("Task View");
-            if (Contains(settings.OffApps, app)) return Off($"turned off in {app}");
-            if (Contains(settings.OnApps, app)) return new(true, $"turned on in {app}", app, countsAsGame, true, AppKey: libraryApp);
-            if (PointerOnlySurface(app, facts)) return new(true, $"{app}: pointer only, Windows drives the rest", app, countsAsGame, true, PointerOnly: true, AppKey: libraryApp);
-            if (XboxTaskView(app, facts)) return new(true, "Task View in Xbox mode", app, countsAsGame, true, AppKey: libraryApp);
-            if (ControllerNative(app, facts)) return Off($"{app} takes the controller itself");
-            if (LikelyGame(app, facts)) return Off($"{app} is full screen, probably a game");
-            return new(true, app, app, countsAsGame, true, AppKey: libraryApp);
+            }
+            bool libraryAppOn = false;
+            bool hasLibraryAppOverride = libraryApp != null && settings.LibraryAppOverrides != null
+                && settings.LibraryAppOverrides.TryGetValue(libraryApp, out libraryAppOn);
+            if (hasLibraryAppOverride && !libraryAppOn) return Off($"turned off in {facts.KnownApp}");
+            // Explicit app opt-ins can use a separate controller even while a device-control app owns the built-in one.
+            bool explicitlyOnForApp = hasLibraryAppOverride && libraryAppOn
+                || !Contains(settings.OffApps, program) && Contains(settings.OnApps, program);
+            if (facts.ControllerHolder != null && !explicitlyOnForApp) return Off($"{facts.ControllerHolder} has the controller");
+            if (explicitlyOnForApp)
+            {
+                string name = facts.KnownApp ?? program;
+                string reason = $"turned on in {name}"
+                    + (facts.ControllerHolder is { } holder ? $" (while {holder} has the controller)" : "");
+                return new(true, reason, program, countsAsGame, canToggle, AppKey: libraryApp);
+            }
+            if (Contains(settings.OffApps, program)) return Off($"turned off in {program}");
+            if (Contains(settings.OnApps, program)) return new(true, $"turned on in {program}", program, countsAsGame, true, AppKey: libraryApp);
+            if (PointerOnlySurface(program, facts)) return new(true, $"{program}: pointer only, Windows drives the rest", program, countsAsGame, true, PointerOnly: true, AppKey: libraryApp);
+            if (XboxTaskView(program, facts)) return new(true, "Task View in Xbox mode", program, countsAsGame, true, AppKey: libraryApp);
+            if (ControllerNative(program, facts)) return Off($"{program} takes the controller itself");
+            if (LikelyGame(program, facts)) return Off($"{program} is full screen, probably a game");
+            return new(true, program, program, countsAsGame, true, AppKey: libraryApp);
         }
 
         /// <summary>

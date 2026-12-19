@@ -34,7 +34,10 @@ namespace Scarlett.Models
         /// known until it has run.
         /// </summary>
         public List<string> OnGames { get; set; } = new();
-        /// <summary>Whether desktop controls are forced on or off for a library app, by Game.Key; missing entries use the automatic rules.</summary>
+        /// <summary>
+        /// Whether desktop controls are forced on or off for a library app, by Game.Key; missing entries use the automatic
+        /// rules. An explicit on override can bypass another app's controller-owner guard for this app.
+        /// </summary>
         public Dictionary<string, bool> LibraryAppOverrides { get; set; } = new();
         /// <summary>The layout card was shown once, the first time desktop controls switched on.</summary>
         public bool IntroShown { get; set; }
