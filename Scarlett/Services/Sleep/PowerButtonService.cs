@@ -74,7 +74,7 @@ namespace Scarlett.Services.Sleep
             _ui = ui;
             try
             {
-                _stateFolder = Windows.Storage.ApplicationData.Current.LocalFolder.Path;
+                _stateFolder = AppData.Current.LocalFolder.Path;
                 _aumid = Windows.ApplicationModel.AppInfo.Current.AppUserModelId;
             }
             catch (Exception ex)

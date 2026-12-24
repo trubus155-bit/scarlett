@@ -33,7 +33,7 @@ namespace Scarlett.Extensions
         /// <summary>The folder for what comes from the catalogue, and how it is reached: also the times to beat's (GameTimesService).</summary>
         internal static (string Folder, ICatalogueTransport Transport) Reach()
         {
-            string local = ApplicationData.Current.LocalFolder.Path;
+            string local = AppData.Current.LocalFolder.Path;
 #if DEBUG
             if (DevCatalogueTransport.FromFile(local) is { } dev) return (Path.Combine(local, "Catalogue-dev"), dev);
 #endif

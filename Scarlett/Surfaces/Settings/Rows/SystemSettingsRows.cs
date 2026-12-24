@@ -37,7 +37,7 @@ namespace Scarlett.Surfaces
             AddCategory(SettingsViewModel.SystemId, rail: 1000, hub: 1100, () => new(L10n.Get("System"), "\uE713", SystemSummary));
             AddRows("system.device", SettingsViewModel.SystemId, 100, DeviceRows);
             AddRows("system.languageAndSound", SettingsViewModel.SystemId, 200, LanguageAndSoundRows);
-            AddRows("system.startUp", SettingsViewModel.SystemId, 300, StartUpRows);
+            if (AppData.IsPackaged) AddRows("system.startUp", SettingsViewModel.SystemId, 300, StartUpRows);
             // system.stickLighting (400), the Lights' stick lighting and Xbox button light, is StickLightingSettingsRows'.
             AddRows("system.powerLight", SettingsViewModel.SystemId, 450, PowerLightRows);
             AddRows("system.windows", SettingsViewModel.SystemId, 500, WindowsRows);
@@ -51,6 +51,7 @@ namespace Scarlett.Surfaces
         /// </summary>
         public async Task<bool> FindStartupTaskAsync()
         {
+            if (!AppData.IsPackaged) return false;
             bool hadStartup = _livingRoomStartup != null;
             _livingRoomStartup = await StartupTask.GetAsync("ScarlettStartup");
             return !hadStartup && DeviceProfile.IsLivingRoom;

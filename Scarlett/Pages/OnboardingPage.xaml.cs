@@ -290,7 +290,7 @@ namespace Scarlett.Pages
             page.Children.Add(Benefit(L10n.Get("PagesAndOptions"), L10n.Get("PagesAndOptionsDescription")));
             page.Children.Add(Benefit(L10n.Get("GetBackToScarlett"), L10n.Get("GetBackToScarlettDescription")));
             AddAction(L10n.Get("Continue"), Next, primary: true);
-            AddAction(L10n.Get("StartScarlettAtSignIn"), EnableLivingRoomStartup);
+            if (AppData.IsPackaged) AddAction(L10n.Get("StartScarlettAtSignIn"), EnableLivingRoomStartup);
             AddBack();
             return Split(page, ControllerMapPreview.Create(null));
         }

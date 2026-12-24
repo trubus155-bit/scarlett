@@ -18,7 +18,7 @@ namespace Scarlett.Services.Library
     /// <summary>Games and apps added by hand, plus discovery of installed programs to add from.</summary>
     public static class ManualLibrary
     {
-        private static readonly string PathOnDisk = Path.Combine(ApplicationData.Current.LocalFolder.Path, "manual.json");
+        private static readonly string PathOnDisk = Path.Combine(AppData.Current.LocalFolder.Path, "manual.json");
         private static List<Game>? _entries;
 
         public static List<Game> Entries

@@ -113,6 +113,7 @@ namespace Scarlett.Services.Power
         {
             get
             {
+                if (!AppData.IsPackaged) return false;
                 try
                 {
                     string family = WidgetFamily;
@@ -164,8 +165,7 @@ namespace Scarlett.Services.Power
         {
             get
             {
-                try { return "ScarlettWidget_" + Windows.ApplicationModel.Package.Current.Id.PublisherId; }
-                catch { return "ScarlettWidget_33vtajdqryaqa"; }
+                return "ScarlettWidget_" + (AppData.PublisherId.Length > 0 ? AppData.PublisherId : "33vtajdqryaqa");
             }
         }
 

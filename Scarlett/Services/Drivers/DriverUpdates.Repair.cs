@@ -45,7 +45,7 @@ namespace Scarlett.Services.Drivers
             var result = DriverScriptResult.Failed;
             IReadOnlyDictionary<string, string> lines = new Dictionary<string, string>();
             using var awake = Sleep.StayAwakeRequest.Create("Scarlett is repairing the graphics driver");
-            string holdFile = Path.Combine(Windows.Storage.ApplicationData.Current.TemporaryFolder.Path, "Drivers", $"hold-{record.Run:N}.txt");
+            string holdFile = Path.Combine(AppData.Current.TemporaryFolder.Path, "Drivers", $"hold-{record.Run:N}.txt");
             SetState(RepairKey, new(InstallStep.Waiting));
             Changed?.Invoke();
             try

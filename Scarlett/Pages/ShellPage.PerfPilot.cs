@@ -31,7 +31,7 @@ namespace Scarlett.Pages
             _perfWatch.Tick += (_, _) =>
             {
                 if (_perfRunning) return;
-                var flag = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-perf-run");
+                var flag = Path.Combine(AppData.Current.LocalFolder.Path, "dev-perf-run");
                 if (!File.Exists(flag)) return;
                 // "tabs" in the file: only the tabs, each switch measured on its own. "card": only the menu over Home (the
                 // Quick access card), each of its moves measured on its own. "quick": the same card in its own window, as it

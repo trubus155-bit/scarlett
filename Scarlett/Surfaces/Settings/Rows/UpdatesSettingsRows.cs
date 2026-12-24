@@ -44,12 +44,12 @@ namespace Scarlett.Surfaces
             [
                 PadRow.Section(L10n.Get("Updates")),
                 new() { Label = L10n.Get("Version"), Glyph = "", Fact = true, Value = () => AppVersion },
-                new() { Label = L10n.Get("CheckForUpdates"), Glyph = "", Value = () => UpdateCheck.StatusText,
+                new() { Label = L10n.Get("CheckForUpdates"), Glyph = "", Enabled = AppData.IsPackaged, Value = () => UpdateCheck.StatusText,
                     Detail = L10n.Get("CheckForUpdatesDescription"),
                     Invoke = Shell.CheckForUpdate },
                 ChannelRow(),
                 .. DriverRows(),
-                new() { Label = L10n.Get("InstallUpdatesAutomatically"), Glyph = "",
+                new() { Label = L10n.Get("InstallUpdatesAutomatically"), Glyph = "", Enabled = AppData.IsPackaged,
                     Detail = L10n.Get("InstallUpdatesAutomaticallyDescription"),
                     IsOn = () => d.AutoUpdate, Adjust = dir => { d.AutoUpdate = !d.AutoUpdate; Saved(nameof(d.AutoUpdate)); } },
                 new() { Label = L10n.Get("UpdateMessages"), Glyph = "",
@@ -195,11 +195,7 @@ namespace Scarlett.Surfaces
 
         private static string AppVersion
         {
-            get
-            {
-                var v = Windows.ApplicationModel.Package.Current.Id.Version;
-                return $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}";
-            }
+            get => AppData.Version.ToString(4);
         }
     }
 }

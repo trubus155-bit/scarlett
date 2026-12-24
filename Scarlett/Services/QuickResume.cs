@@ -1013,7 +1013,7 @@ namespace Scarlett.Services
             if (image == null) return null;
             try
             {
-                var dir = Path.Combine(Windows.Storage.ApplicationData.Current.LocalCacheFolder.Path, "quickresume");
+                var dir = Path.Combine(AppData.Current.LocalCacheFolder.Path, "quickresume");
                 Directory.CreateDirectory(dir);
                 var name = string.Concat(key.Select(c => char.IsLetterOrDigit(c) ? c : '_')) + ".jpg";
                 var dst = Path.Combine(dir, name);

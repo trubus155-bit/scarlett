@@ -41,7 +41,7 @@ namespace Scarlett.Services.Devices
         // while holding still gives the touchpad back at the next start.
         private volatile bool _held;
         private const string HoldFileName = "sleep-touchpad-off";
-        private static string HoldFile => System.IO.Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, HoldFileName);
+        private static string HoldFile => System.IO.Path.Combine(AppData.Current.LocalFolder.Path, HoldFileName);
 
         public void HoldOff(bool hold)
         {

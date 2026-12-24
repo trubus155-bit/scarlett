@@ -66,6 +66,6 @@ namespace Scarlett.Extensions
         }
 
         /// <summary><c>LocalState\shell-state.json</c>: what a rebuild that failed leaves for the restart after it (<see cref="ShellStateFile"/>).</summary>
-        public static string ShellStateFilePath => Path.Combine(ApplicationData.Current.LocalFolder.Path, ShellStateFile.Name);
+        public static string ShellStateFilePath => Path.Combine(AppData.Current.LocalFolder.Path, ShellStateFile.Name);
     }
 }

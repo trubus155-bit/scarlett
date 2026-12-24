@@ -7,7 +7,7 @@ namespace Scarlett.Services
     internal static class ElevatedScripts
     {
         /// <summary>In LocalState, whose real path elevated PowerShell sees too (not a redirected AppData path).</summary>
-        private static string Folder => Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "elevated");
+        private static string Folder => Path.Combine(AppData.Current.LocalFolder.Path, "elevated");
 
         /// <summary>
         /// Writes <paramref name="script"/> where elevated PowerShell can check and run it. Null, with the reason in the log

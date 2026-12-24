@@ -66,7 +66,7 @@ namespace Scarlett.Services
         /// <summary>The hold was lifted (<see cref="Lift"/>): once, on the UI thread, with <see cref="Active"/> already off.</summary>
         public static event Action? Lifted;
 
-        private static string Folder => Windows.Storage.ApplicationData.Current.LocalFolder.Path;
+        private static string Folder => AppData.Current.LocalFolder.Path;
 
         /// <summary>
         /// Program.Main, in the one running instance, before the app starts: this run's marker goes down first (so a run
@@ -274,12 +274,7 @@ namespace Scarlett.Services
 
         private static string Version()
         {
-            try
-            {
-                var v = Windows.ApplicationModel.Package.Current.Id.Version;
-                return $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}";
-            }
-            catch (Exception) { return ""; }
+            return AppData.Version.ToString(4);
         }
 
         /// <summary>

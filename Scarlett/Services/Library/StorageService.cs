@@ -20,7 +20,7 @@ namespace Scarlett.Services.Library
     {
         private const int MaxParallel = 2;
         private static readonly TimeSpan DriveCacheTime = TimeSpan.FromSeconds(5);
-        private static readonly string CachePath = Path.Combine(Windows.Storage.ApplicationData.Current.LocalCacheFolder.Path, "sizes.json");
+        private static readonly string CachePath = Path.Combine(AppData.Current.LocalCacheFolder.Path, "sizes.json");
 
         private static readonly object Gate = new();
         /// <summary>Known sizes by <see cref="StorageCatalog.SizeKey"/>; null until the cache file is read.</summary>

@@ -27,7 +27,7 @@ namespace Scarlett.Surfaces
     /// </summary>
     internal sealed class ChatFeed
     {
-        private static readonly string OpenedFile = Path.Combine(ApplicationData.Current.LocalFolder.Path, "chat-opened.json");
+        private static readonly string OpenedFile = Path.Combine(AppData.Current.LocalFolder.Path, "chat-opened.json");
 
         /// <summary>Conversations whose newest page is kept to show at once when their friend is picked again.</summary>
         private const int MaxPages = 20;

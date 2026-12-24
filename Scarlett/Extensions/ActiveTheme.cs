@@ -13,7 +13,7 @@ namespace Scarlett.Extensions
     internal static partial class ActiveTheme
     {
         /// <summary>The store's folder: <c>LocalState\Extensions</c>, as extension-design.md has it.</summary>
-        public static string Root => Path.Combine(ApplicationData.Current.LocalFolder.Path, "Extensions");
+        public static string Root => Path.Combine(AppData.Current.LocalFolder.Path, "Extensions");
 
         private static readonly Lazy<ThemeStore> _store =
             new(() => new ThemeStore(Root, OfficialThemes.In(typeof(ActiveTheme).Assembly)));

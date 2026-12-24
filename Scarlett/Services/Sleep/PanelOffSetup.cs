@@ -243,7 +243,7 @@ namespace Scarlett.Services.Sleep
         }
 
         /// <summary>In LocalState, whose real path elevated PowerShell sees too (not a redirected AppData path).</summary>
-        private static string StagedFile => Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "virtual-display", "setup.ps1");
+        private static string StagedFile => Path.Combine(AppData.Current.LocalFolder.Path, "virtual-display", "setup.ps1");
 
         /// <summary>What the script is given: the app's own driver files, the signed-in user, and the built-in panel's size.</summary>
         private static (string Source, string User, int Width, int Height) Inputs()

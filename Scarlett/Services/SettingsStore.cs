@@ -11,7 +11,7 @@ namespace Scarlett.Services
     /// <summary>Scarlett's own settings, kept in LocalState\scarlett-settings.json.</summary>
     public static class SettingsStore
     {
-        private static readonly string PathOnDisk = Path.Combine(ApplicationData.Current.LocalFolder.Path, "scarlett-settings.json");
+        private static readonly string PathOnDisk = Path.Combine(AppData.Current.LocalFolder.Path, "scarlett-settings.json");
         private static ScarlettSettingsData? _data;
 
         public static event Action? Changed;

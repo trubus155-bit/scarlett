@@ -514,7 +514,7 @@ namespace Scarlett.Services.Devices
             catch (Exception ex) { DebugLogger.Log($"[Legion] couldn't remove the controller flag: {ex.Message}"); }
         }
 
-        private static string StateFile => Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, FileName);
+        private static string StateFile => Path.Combine(AppData.Current.LocalFolder.Path, FileName);
     }
 
     /// <summary>

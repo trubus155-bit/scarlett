@@ -17,8 +17,8 @@ namespace Scarlett.Services.Library
     /// </summary>
     public static class LibraryService
     {
-        private static readonly string CachePath = Path.Combine(ApplicationData.Current.LocalFolder.Path, "library.json");
-        private static readonly string PlayedPath = Path.Combine(ApplicationData.Current.LocalFolder.Path, "played.json");
+        private static readonly string CachePath = Path.Combine(AppData.Current.LocalFolder.Path, "library.json");
+        private static readonly string PlayedPath = Path.Combine(AppData.Current.LocalFolder.Path, "played.json");
 
         private static List<Game> _games = new();
         private static Dictionary<string, long> _played = new(); // our own launch times, key → unix seconds

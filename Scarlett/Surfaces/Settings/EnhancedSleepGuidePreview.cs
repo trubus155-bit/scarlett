@@ -25,7 +25,7 @@ namespace Scarlett.Surfaces
             if (!DevPreview.Active) return;
             try
             {
-                string flag = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-sleep-guide");
+                string flag = Path.Combine(AppData.Current.LocalFolder.Path, "dev-sleep-guide");
                 if (!File.Exists(flag)) return;
                 File.Delete(flag);
             }

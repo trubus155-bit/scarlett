@@ -90,9 +90,10 @@ namespace Scarlett.Services
         {
             get
             {
+                if (!AppData.IsPackaged) return false;
                 try
                 {
-                    string me = Windows.ApplicationModel.Package.Current.Id.FamilyName + "!App";
+                    string me = AppData.Package!.Id.FamilyName + "!App";
                     using var config = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\GamingConfiguration");
                     return string.Equals(config?.GetValue("GamingHomeApp") as string, me, StringComparison.OrdinalIgnoreCase);
                 }

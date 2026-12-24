@@ -33,21 +33,13 @@ namespace Scarlett.Services
 
         public static Version Installed
         {
-            get
-            {
-                var v = Windows.ApplicationModel.Package.Current.Id.Version;
-                return new Version(v.Major, v.Minor, v.Build);
-            }
+            get => new(AppData.Version.Major, AppData.Version.Minor, AppData.Version.Build);
         }
 
         /// <summary>The installed package's whole version, X.Y.Z.N: N is 0 on a stable release, the build number on an experimental one.</summary>
         internal static Version InstalledBuild
         {
-            get
-            {
-                var v = Windows.ApplicationModel.Package.Current.Id.Version;
-                return new Version(v.Major, v.Minor, v.Build, v.Revision);
-            }
+            get => AppData.Version;
         }
 
         public static string StatusText => Status switch
@@ -62,6 +54,7 @@ namespace Scarlett.Services
         /// <summary>Returns the current status, asking GitHub first if the last check is old (or force is set).</summary>
         public static async Task<State> CheckAsync(bool force = false)
         {
+            if (!AppData.IsPackaged) return State.NotChecked;
             if (!force && DateTime.UtcNow - _lastCheck < Interval) return Status;
             await OneAtATime.WaitAsync();
             try
@@ -97,6 +90,7 @@ namespace Scarlett.Services
         /// </summary>
         internal static async Task<Release?> RepairReleaseAsync()
         {
+            if (!AppData.IsPackaged) return null;
             var installed = InstalledBuild;
             using (var response = await Http.GetAsync(ReleasesUrl(ExperimentalFeatures.Channel)))
             {
@@ -126,17 +120,19 @@ namespace Scarlett.Services
         /// </summary>
         public static void CleanUpInstallers()
         {
+            if (!AppData.IsPackaged) return;
             _cleanUp = Task.Run(() =>
             {
-                try { UpdateInstallers.DeleteOld(Windows.Storage.ApplicationData.Current.TemporaryFolder.Path); }
+                try { UpdateInstallers.DeleteOld(AppData.Current.TemporaryFolder.Path); }
                 catch (Exception ex) { DebugLogger.Log($"[Update] cleanup failed: {ex.Message}"); }
             });
         }
 
         internal static async Task InstallAsync(Release release)
         {
+            if (!AppData.IsPackaged) throw new InvalidOperationException("Portable Scarlett does not install MSIX updates.");
             await _cleanUp; // never race the launch cleanup for the file about to be downloaded
-            string path = Path.Combine(Windows.Storage.ApplicationData.Current.TemporaryFolder.Path,
+            string path = Path.Combine(AppData.Current.TemporaryFolder.Path,
                 Path.GetFileName(release.InstallerUrl.LocalPath));
             using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(15));
             await RunVerifiedAsync(Http, release, path, () =>

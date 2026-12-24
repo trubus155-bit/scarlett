@@ -104,7 +104,7 @@ namespace Scarlett.Surfaces
         {
             try
             {
-                var folder = Path.Combine(Windows.Storage.ApplicationData.Current.LocalCacheFolder.Path, "catalog");
+                var folder = Path.Combine(AppData.Current.LocalCacheFolder.Path, "catalog");
                 bool Fresh(string name) => File.Exists(Path.Combine(folder, name + ".json"))
                     && DateTime.UtcNow - File.GetLastWriteTimeUtc(Path.Combine(folder, name + ".json")) < CacheFresh;
                 if (!Fresh("gamepass3") || StoreCatalog.GamePassLists.Any(list => !Fresh("gp_" + list.Id[..8]))) return false;
@@ -126,7 +126,7 @@ namespace Scarlett.Surfaces
         {
             if (Requested && Ready && Catalog.Count > 0) return Catalog;
             var catalog = await FetchCatalogAsync(force);
-            if (catalog.Count == 0 && !File.Exists(Path.Combine(Windows.Storage.ApplicationData.Current.LocalCacheFolder.Path, "catalog", "gamepass3.json")))
+            if (catalog.Count == 0 && !File.Exists(Path.Combine(AppData.Current.LocalCacheFolder.Path, "catalog", "gamepass3.json")))
                 throw new InvalidOperationException("the Game Pass catalog couldn't be read");
             return catalog;
         }

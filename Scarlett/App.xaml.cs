@@ -169,7 +169,7 @@ namespace Scarlett
         {
             try
             {
-                var flag = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-skip-fse");
+                var flag = Path.Combine(AppData.Current.LocalFolder.Path, "dev-skip-fse");
                 if (!File.Exists(flag)) return false;
                 bool recent = DateTime.UtcNow - File.GetLastWriteTimeUtc(flag) < TimeSpan.FromMinutes(1);
                 File.Delete(flag);

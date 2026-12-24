@@ -24,6 +24,6 @@ namespace Scarlett.Services.Sleep
         /// <summary>Undo <see cref="TurnOff"/>, from this run or one that crashed. Does nothing if the screen wasn't turned off.</summary>
         public static void TurnOn() => Screen.TurnOn();
 
-        private static string StateFile => Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, FileName);
+        private static string StateFile => Path.Combine(AppData.Current.LocalFolder.Path, FileName);
     }
 }

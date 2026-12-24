@@ -16,7 +16,7 @@ namespace Scarlett.Services.Library
     // record keeps, is decided in AchievementRules.cs; this reads the stores and the files at the right times.
     internal static partial class PlayStats
     {
-        private static readonly string LedgerPath = Path.Combine(ApplicationData.Current.LocalFolder.Path, "achievements.json");
+        private static readonly string LedgerPath = Path.Combine(AppData.Current.LocalFolder.Path, "achievements.json");
         private static readonly object _ledgerLock = new();
         private static AchievementLedgerData? _ledger;
 

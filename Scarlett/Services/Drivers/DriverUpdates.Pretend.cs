@@ -18,7 +18,7 @@ namespace Scarlett.Services.Drivers
         {
             try
             {
-                string file = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-drivers");
+                string file = Path.Combine(AppData.Current.LocalFolder.Path, "dev-drivers");
                 return File.Exists(file) ? File.ReadAllText(file).Trim().ToLowerInvariant() : null;
             }
             catch { return null; }

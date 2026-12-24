@@ -107,7 +107,7 @@ namespace Scarlett.Services
 #if DEBUG
             try
             {
-                string network = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-network");
+                string network = Path.Combine(AppData.Current.LocalFolder.Path, "dev-network");
                 if (File.Exists(network))
                 {
                     var words = File.ReadAllText(network).Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -124,7 +124,7 @@ namespace Scarlett.Services
             catch (Exception ex) { DebugLogger.Log($"[Dev] network preview not loaded: {ex.Message}"); }
             try
             {
-                string hidHide = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-hidhide");
+                string hidHide = Path.Combine(AppData.Current.LocalFolder.Path, "dev-hidhide");
                 if (File.Exists(hidHide))
                 {
                     HidHide = File.ReadAllText(hidHide).Trim();
@@ -134,7 +134,7 @@ namespace Scarlett.Services
             catch (Exception ex) { DebugLogger.Log($"[Dev] HidHide preview not loaded: {ex.Message}"); }
             try
             {
-                string report = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-report");
+                string report = Path.Combine(AppData.Current.LocalFolder.Path, "dev-report");
                 if (File.Exists(report))
                 {
                     ReportAnswer = File.ReadAllText(report).Trim();
@@ -144,7 +144,7 @@ namespace Scarlett.Services
             catch (Exception ex) { DebugLogger.Log($"[Dev] report preview not loaded: {ex.Message}"); }
             try
             {
-                string friends = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-friends");
+                string friends = Path.Combine(AppData.Current.LocalFolder.Path, "dev-friends");
                 if (File.Exists(friends))
                 {
                     FriendsFile = friends;
@@ -154,7 +154,7 @@ namespace Scarlett.Services
             catch (Exception ex) { DebugLogger.Log($"[Dev] friends preview not loaded: {ex.Message}"); }
             try
             {
-                string discord = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-discord");
+                string discord = Path.Combine(AppData.Current.LocalFolder.Path, "dev-discord");
                 if (File.Exists(discord))
                 {
                     DiscordApplication = File.ReadAllText(discord).Trim();
@@ -165,7 +165,7 @@ namespace Scarlett.Services
 #endif
             try
             {
-                string demo = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-demo-home");
+                string demo = Path.Combine(AppData.Current.LocalFolder.Path, "dev-demo-home");
                 FrozenHome = File.Exists(demo);
                 if (FrozenHome)
                 {
@@ -178,7 +178,7 @@ namespace Scarlett.Services
             catch { }
             try
             {
-                string update = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-update-screen");
+                string update = Path.Combine(AppData.Current.LocalFolder.Path, "dev-update-screen");
                 if (File.Exists(update))
                 {
                     UpdateScreenFrom = File.ReadAllText(update).Trim();
@@ -188,7 +188,7 @@ namespace Scarlett.Services
             catch (Exception ex) { DebugLogger.Log($"[Dev] update screen preview not loaded: {ex.Message}"); }
             try
             {
-                string file = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-device");
+                string file = Path.Combine(AppData.Current.LocalFolder.Path, "dev-device");
                 if (!File.Exists(file)) return;
                 string device = File.ReadAllText(file).Trim();
                 if (device.Length == 0) return;
@@ -205,7 +205,7 @@ namespace Scarlett.Services
 #if DEBUG
             try
             {
-                string folder = Windows.Storage.ApplicationData.Current.LocalFolder.Path;
+                string folder = AppData.Current.LocalFolder.Path;
                 string file = Path.Combine(folder, "dev-theme");
                 if (!File.Exists(file)) return;
                 Theme = File.ReadAllText(file).Trim();

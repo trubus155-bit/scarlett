@@ -132,7 +132,7 @@ namespace Scarlett.Services.Sleep
             DownloadManager.Changed += OnDownloadsChanged;
             UserActivity.Input += OnUserInput;
             QuickResume.Changed += OnQuickResumeChanged;
-            try { PanelOff.Init(Windows.Storage.ApplicationData.Current.LocalFolder.Path); }
+            try { PanelOff.Init(AppData.Current.LocalFolder.Path); }
             catch (Exception ex) { DebugLogger.Log($"[Sleep] panel: not available: {ex.Message}"); }
             // What the screen-off set-up finds installed decides whether PanelOff may use the virtual display.
             PanelOffSetup.Refresh();
@@ -1036,7 +1036,7 @@ namespace Scarlett.Services.Sleep
             string? text = null, error = null;
             try
             {
-                var file = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, DarkLimit.FileName);
+                var file = Path.Combine(AppData.Current.LocalFolder.Path, DarkLimit.FileName);
                 if (File.Exists(file)) text = File.ReadAllText(file);
             }
             catch (Exception ex) { error = ex.Message; }

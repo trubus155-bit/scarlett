@@ -77,7 +77,7 @@ namespace Scarlett.Services
         {
             try
             {
-                _dir = ApplicationData.Current.GetPublisherCacheFolder("ScarlettShared").Path;
+                _dir = AppData.Current.GetPublisherCacheFolder("ScarlettShared").Path;
             }
             catch (Exception ex)
             {

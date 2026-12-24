@@ -51,7 +51,7 @@ namespace Scarlett.Services
         public static JsonElement? Buttons(string board, string view) =>
             Info(board, view) is { } info && info.TryGetProperty("buttons", out var buttons) ? buttons : null;
 
-        private static string Folder => Path.Combine(ApplicationData.Current.LocalCacheFolder.Path, "DevicePhotos");
+        private static string Folder => Path.Combine(AppData.Current.LocalCacheFolder.Path, "DevicePhotos");
         private static string FileName(string board, string view) => $"{board}-{view}.png";
 
         /// <summary>True once the picture has been downloaded on this device.</summary>

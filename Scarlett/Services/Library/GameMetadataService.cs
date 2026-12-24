@@ -27,18 +27,18 @@ namespace Scarlett.Services.Library
         private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
 
         public static MetadataChoices Choices { get; } =
-            new(Path.Combine(ApplicationData.Current.LocalFolder.Path, "metadata-choices.json"));
+            new(Path.Combine(AppData.Current.LocalFolder.Path, "metadata-choices.json"));
 
         public static MetadataCache Cache { get; } =
-            new(Path.Combine(ApplicationData.Current.LocalCacheFolder.Path, "metadata"));
+            new(Path.Combine(AppData.Current.LocalCacheFolder.Path, "metadata"));
 
         /// <summary>
         /// The local LaunchBox index (LaunchBoxMetadataIndex), built from LaunchBox's public games database when the player
         /// downloads it from Settings → Library; the archive is kept only while the index is built.
         /// </summary>
-        public static string LaunchBoxFolder { get; } = Path.Combine(ApplicationData.Current.LocalFolder.Path, "LaunchBox");
+        public static string LaunchBoxFolder { get; } = Path.Combine(AppData.Current.LocalFolder.Path, "LaunchBox");
         private static string LaunchBoxArchivePath { get; } =
-            Path.Combine(ApplicationData.Current.LocalCacheFolder.Path, "LaunchBox", "Metadata.zip");
+            Path.Combine(AppData.Current.LocalCacheFolder.Path, "LaunchBox", "Metadata.zip");
 
         /// <summary>
         /// LaunchBox was turned on or its database updated (raised on the UI thread): pages that found no details may find

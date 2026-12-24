@@ -65,6 +65,6 @@ namespace Scarlett.Services.Sleep
             }
         }
 
-        private static string StateFile => Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, FileName);
+        private static string StateFile => Path.Combine(AppData.Current.LocalFolder.Path, FileName);
     }
 }

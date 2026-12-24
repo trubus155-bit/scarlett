@@ -164,7 +164,7 @@ namespace Scarlett.Services
             if (pick.Count < Fps) return null;
             try
             {
-                var dir = Path.Combine(Windows.Storage.ApplicationData.Current.LocalCacheFolder.Path, "quickresume",
+                var dir = Path.Combine(AppData.Current.LocalCacheFolder.Path, "quickresume",
                     string.Concat(key.Select(c => char.IsLetterOrDigit(c) ? c : '_')) + "-clip");
                 if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
                 Directory.CreateDirectory(dir);

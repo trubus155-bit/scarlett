@@ -29,8 +29,8 @@ namespace Scarlett.Services.Library
     /// </summary>
     internal static partial class PlayStats
     {
-        private static readonly string OwnPath = Path.Combine(ApplicationData.Current.LocalFolder.Path, "playtime.json");
-        private static readonly string LauncherPath = Path.Combine(ApplicationData.Current.LocalFolder.Path, "playtime-launchers.json");
+        private static readonly string OwnPath = Path.Combine(AppData.Current.LocalFolder.Path, "playtime.json");
+        private static readonly string LauncherPath = Path.Combine(AppData.Current.LocalFolder.Path, "playtime-launchers.json");
 
         /// <summary>Seconds Scarlett timed that no launcher counts, by game key.</summary>
         private static Dictionary<string, long> _own = Load(OwnPath);

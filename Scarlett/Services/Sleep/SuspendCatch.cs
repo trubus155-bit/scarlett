@@ -48,7 +48,7 @@ namespace Scarlett.Services.Sleep
             // Whatever the settings are now: the last run may have had others.
             try
             {
-                _note = new SuspendCatchNote(System.IO.Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, SuspendCatchNote.FileName));
+                _note = new SuspendCatchNote(System.IO.Path.Combine(AppData.Current.LocalFolder.Path, SuspendCatchNote.FileName));
                 if (_note.Read() is { } left)
                 {
                     if (left.Count > 0) QuickResume.LetGoLeftFrozen(left);

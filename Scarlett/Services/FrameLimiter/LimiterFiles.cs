@@ -28,8 +28,8 @@ namespace Scarlett.Services.FrameLimiter
         {
             get
             {
-                var v = Windows.ApplicationModel.Package.Current.Id.Version;
-                return Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "Limiter", $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}");
+                var v = AppData.Version;
+                return Path.Combine(AppData.Current.LocalFolder.Path, "Limiter", $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}");
             }
         }
 

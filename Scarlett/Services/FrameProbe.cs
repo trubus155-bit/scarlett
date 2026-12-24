@@ -70,7 +70,7 @@ namespace Scarlett.Services
         {
             try
             {
-                var flag = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-frame-probe");
+                var flag = Path.Combine(AppData.Current.LocalFolder.Path, "dev-frame-probe");
                 if (!File.Exists(flag)) return;
             }
             catch { return; }

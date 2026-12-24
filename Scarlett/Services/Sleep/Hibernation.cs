@@ -130,7 +130,7 @@ namespace Scarlett.Services.Sleep
         public static void Init()
         {
             if (_stateFolder != null) return;
-            try { _stateFolder = Windows.Storage.ApplicationData.Current.LocalFolder.Path; }
+            try { _stateFolder = AppData.Current.LocalFolder.Path; }
             catch (Exception ex)
             {
                 DebugLogger.Log($"[Sleep] hibernate: not available: {ex.Message}");

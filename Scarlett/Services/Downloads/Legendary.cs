@@ -58,7 +58,7 @@ namespace Scarlett.Services.Downloads
         }
         private static bool IsArm => RuntimeInformation.OSArchitecture == Architecture.Arm64;
 
-        private static readonly string ToolsDir = Path.Combine(ApplicationData.Current.LocalFolder.Path, "tools");
+        private static readonly string ToolsDir = Path.Combine(AppData.Current.LocalFolder.Path, "tools");
         public static string Exe => Path.Combine(ToolsDir, $"legendary-{Version}.exe");
         public static bool IsInstalled => File.Exists(Exe) || File.Exists(Path.Combine(ToolsDir, "legendary.exe"));
         private static readonly SemaphoreSlim DownloadLock = new(1, 1);

@@ -29,7 +29,7 @@ namespace Scarlett.Services.Devices
             get
             {
                 string folder;
-                try { folder = Windows.Storage.ApplicationData.Current.LocalFolder.Path; }
+                try { folder = AppData.Current.LocalFolder.Path; }
                 catch { folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Scarlett"); }
                 return Path.Combine(folder, "legion-firmware.txt");
             }

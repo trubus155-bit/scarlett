@@ -50,12 +50,7 @@ namespace Scarlett.Services.Reports
 
         private static string AppVersion()
         {
-            try
-            {
-                var v = Windows.ApplicationModel.Package.Current.Id.Version;
-                return $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}";
-            }
-            catch (Exception) { return "unknown"; }
+            return AppData.Version.ToString(4);
         }
 
         /// <summary>"ROG Xbox Ally X (ASUSTeK COMPUTER INC. RC73XA_RC73XA)": the model Scarlett recognised, and Windows' own names.</summary>

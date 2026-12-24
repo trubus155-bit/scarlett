@@ -23,7 +23,7 @@ namespace Scarlett.Services.Library
     {
         private const string PcGamePassList = "fdd9e2a7-0fee-49f6-ad69-4354098401ff"; // "All PC Games"
         private static readonly TimeSpan CacheTtl = TimeSpan.FromHours(12);
-        private static readonly string CacheDir = Path.Combine(ApplicationData.Current.LocalCacheFolder.Path, "catalog");
+        private static readonly string CacheDir = Path.Combine(AppData.Current.LocalCacheFolder.Path, "catalog");
         private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(25) };
 
         static StoreCatalog()

@@ -83,7 +83,7 @@ namespace Scarlett.Services
             bool off = WindowsPalmRules.OffNow(SettingsStore.Data.TrackpadPalmRejection, PalmOffered, DesktopControlsService.Active);
             if (_dispatcher == null || _windowsPalm == off) return;
             _windowsPalm = off;
-            WindowsPalmRejection.Set(off, Windows.Storage.ApplicationData.Current.LocalFolder.Path);
+            WindowsPalmRejection.Set(off, AppData.Current.LocalFolder.Path);
         }
 
         /// <summary>Look again at whether movement may be sent: also after desktop controls went on or off.</summary>

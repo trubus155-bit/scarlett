@@ -55,8 +55,8 @@ namespace Scarlett.Services.Library
             _ => LandscapeAspect,
         };
 
-        private static readonly string CacheDir = Path.Combine(ApplicationData.Current.LocalCacheFolder.Path, "art");
-        private static readonly string OverridesPath = Path.Combine(ApplicationData.Current.LocalFolder.Path, "art-overrides.json");
+        private static readonly string CacheDir = Path.Combine(AppData.Current.LocalCacheFolder.Path, "art");
+        private static readonly string OverridesPath = Path.Combine(AppData.Current.LocalFolder.Path, "art-overrides.json");
         private static readonly TimeSpan MissRetry = TimeSpan.FromDays(3);
 
         private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };

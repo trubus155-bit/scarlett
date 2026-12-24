@@ -96,7 +96,7 @@ namespace Scarlett.Services
             if (_thread != null) return;
             try
             {
-                var flag = System.IO.Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-button-log");
+                var flag = System.IO.Path.Combine(AppData.Current.LocalFolder.Path, "dev-button-log");
                 _rawLog = System.IO.File.Exists(flag);
             }
             catch { }

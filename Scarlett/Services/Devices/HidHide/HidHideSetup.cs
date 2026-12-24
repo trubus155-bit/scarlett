@@ -425,12 +425,7 @@ namespace Scarlett.Services.Devices
         /// <summary>Scarlett's package name, which the clean-up task looks for; empty when it can't be read.</summary>
         private static string PackageName()
         {
-            try { return Windows.ApplicationModel.Package.Current.Id.Name ?? ""; }
-            catch (Exception ex)
-            {
-                DebugLogger.Log($"[SystemButton] the package name can't be read ({ex.Message}); the clean-up task won't know Scarlett's package");
-                return "";
-            }
+            return AppData.PackageName;
         }
 
         /// <summary>

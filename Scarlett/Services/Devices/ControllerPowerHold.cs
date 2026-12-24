@@ -31,6 +31,6 @@ namespace Scarlett.Services.Devices
         /// <summary>The device's own switch behind <paramref name="power"/>, for the hold's owner alone.</summary>
         internal static IControllerPower? Real(IControllerPower? power) => power is HeldControllerPower held ? held.Inner : power;
 
-        private static string StateFile => Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, FileName);
+        private static string StateFile => Path.Combine(AppData.Current.LocalFolder.Path, FileName);
     }
 }

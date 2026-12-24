@@ -23,7 +23,7 @@ namespace Scarlett.Services
         private static DiscordDetectableGames? _games; // under Gate
         private static DateTime _retryAt;              // under Gate
 
-        private static string Folder => ApplicationData.Current.LocalCacheFolder.Path;
+        private static string Folder => AppData.Current.LocalCacheFolder.Path;
         private static string ListFile => Path.Combine(Folder, "discord-games.txt");
         private static string TagFile => Path.Combine(Folder, "discord-games.etag");
 

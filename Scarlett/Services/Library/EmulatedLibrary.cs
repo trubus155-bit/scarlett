@@ -17,7 +17,7 @@ namespace Scarlett.Services.Library
     /// </summary>
     public static class EmulatedLibrary
     {
-        private static readonly string PathOnDisk = Path.Combine(ApplicationData.Current.LocalFolder.Path, "emulated.json");
+        private static readonly string PathOnDisk = Path.Combine(AppData.Current.LocalFolder.Path, "emulated.json");
         private static List<Game>? _entries;
         private static readonly object ScanGate = new();
         private static Task<EmulationScanResult>? _scan;

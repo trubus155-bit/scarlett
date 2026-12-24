@@ -21,7 +21,7 @@ namespace Scarlett.Services.Updates
         /// <summary>The pretended updates already installed since the start.</summary>
         private static readonly HashSet<string> PretendDone = new();
 
-        private static string PretendFile => Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-game-updates");
+        private static string PretendFile => Path.Combine(AppData.Current.LocalFolder.Path, "dev-game-updates");
 
         internal static bool Pretending => File.Exists(PretendFile);
 

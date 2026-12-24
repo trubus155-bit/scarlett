@@ -19,7 +19,7 @@ namespace Scarlett.Services.Library
     /// </summary>
     internal static class XboxAchievements
     {
-        private static readonly string TitlesPath = Path.Combine(ApplicationData.Current.LocalFolder.Path, "xbox-titles.json");
+        private static readonly string TitlesPath = Path.Combine(AppData.Current.LocalFolder.Path, "xbox-titles.json");
         private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
         private static readonly object _titlesLock = new();
         private static Dictionary<string, XboxTitleLookup>? _titles;

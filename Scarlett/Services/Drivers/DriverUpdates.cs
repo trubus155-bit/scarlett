@@ -253,7 +253,7 @@ namespace Scarlett.Services.Drivers
             var heldFor = DriverInstallBlock.None;
             // Windows' own sleep timers wait too (Scarlett's idle sleep does while Installing).
             using var awake = Sleep.StayAwakeRequest.Create("Scarlett is installing drivers");
-            string holdFile = Path.Combine(Windows.Storage.ApplicationData.Current.TemporaryFolder.Path, "Drivers", $"hold-{run:N}.txt");
+            string holdFile = Path.Combine(AppData.Current.TemporaryFolder.Path, "Drivers", $"hold-{run:N}.txt");
             lock (Gate) foreach (var o in order) States[o.Key] = new(InstallStep.Waiting);
             Changed?.Invoke();
             Progress?.Invoke();
@@ -748,7 +748,7 @@ namespace Scarlett.Services.Drivers
         // ── Downloading ────────────────────────────────────────────────────────────────────────────────────────
 
         private static string DownloadPath(string sha) =>
-            Path.Combine(Windows.Storage.ApplicationData.Current.TemporaryFolder.Path, "Drivers", sha + ".exe");
+            Path.Combine(AppData.Current.TemporaryFolder.Path, "Drivers", sha + ".exe");
 
         /// <summary>
         /// The maker's installer, downloaded and its SHA-256 compared with the catalog's; no file, and Wrong, when it doesn't match. A part

@@ -22,7 +22,7 @@ namespace Scarlett.Services.Downloads
             string command;
             try
             {
-                var flag = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-steam-remote");
+                var flag = Path.Combine(AppData.Current.LocalFolder.Path, "dev-steam-remote");
                 if (!File.Exists(flag)) return;
                 command = File.ReadAllText(flag).Trim();
                 File.Delete(flag);

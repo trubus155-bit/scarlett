@@ -26,6 +26,12 @@
     <AppxCustomCapabilityCcd>CustomCapability.SCCD</AppxCustomCapabilityCcd>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(Portable)' == 'true'">
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <EnableMsixTooling>false</EnableMsixTooling>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(Configuration)' != 'Debug'">
     <PublishReadyToRun>true</PublishReadyToRun>
     <!-- No trimming: WMI, COM (touch keyboard) and WinRT interop are used through reflection. -->
@@ -47,7 +53,7 @@
 
   <!-- App icons, tiles and splash (generated from Assets\Source\ScarlettMark.svg). -->
   <ItemGroup>
-    <Content Include="Assets\AppIcon.ico" />
+    <Content Include="Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\LockScreenLogo.scale-200.png" />
     <Content Include="Assets\SplashScreen.scale-200.png" />
     <Content Include="Assets\Square150x150Logo.scale-200.png" />

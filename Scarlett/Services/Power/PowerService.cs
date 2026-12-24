@@ -1573,7 +1573,7 @@ namespace Scarlett.Services.Power
             const string key = "DesktopPowerPlanRestore";
             try
             {
-                var values = Windows.Storage.ApplicationData.Current.LocalSettings.Values;
+                var values = AppData.Current.LocalSettings.Values;
                 if (!values.TryGetValue(key, out var saved) || saved is not string text) return;
                 var ids = text.Split('/');
                 if (ids.Length == 2 && Guid.TryParse(ids[0], out var previous) && Guid.TryParse(ids[1], out var applied))

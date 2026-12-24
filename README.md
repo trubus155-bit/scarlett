@@ -437,6 +437,11 @@ To build an installer locally instead, run `powershell -ExecutionPolicy Bypass -
 It signs with the `CN=ScarlettDev` certificate from your user certificate store (and creates one on first run, so
 import the release certificate first if you have it).
 
+For an unpackaged portable build, run `powershell -ExecutionPolicy Bypass -File scripts\portable.ps1` (or add
+`-Platform ARM64`). The output is `dist\portable-x64` (or `dist\portable-ARM64`); point a custom launcher such as AnyFSE
+at `Scarlett.exe`. It does not register Scarlett as a Gaming Home app or provide package-only startup, widget, or in-app
+MSIX update features. Its settings and data are kept separately under `%LOCALAPPDATA%\Scarlett.Portable`.
+
 ## Troubleshooting
 
 - If an installer **older than 0.1.3** fails at the **Scarlett** step with "invalid catalog" or `0x80073CF6`,

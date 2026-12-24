@@ -53,7 +53,7 @@ namespace Scarlett.Services.Sleep
             string mode;
             try
             {
-                var flag = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "dev-sleep-screen");
+                var flag = Path.Combine(AppData.Current.LocalFolder.Path, "dev-sleep-screen");
                 if (!File.Exists(flag)) return null;
                 mode = File.ReadAllText(flag).Trim().ToLowerInvariant();
                 File.Delete(flag);

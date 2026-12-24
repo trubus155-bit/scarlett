@@ -22,7 +22,7 @@ namespace Scarlett.Services.Devices
         private static StreamWriter? _tell;
         private static bool _failed, _noted;
 
-        private static string NoteFile => Path.Combine(_folder ??= Windows.Storage.ApplicationData.Current.LocalFolder.Path, FileName);
+        private static string NoteFile => Path.Combine(_folder ??= AppData.Current.LocalFolder.Path, FileName);
 
         /// <summary>A run before this one held the triggers and didn't end cleanly.</summary>
         internal static bool LeftBehind
