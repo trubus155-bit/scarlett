@@ -97,6 +97,7 @@ namespace Scarlett.Services
         private DesktopTarget? _last;
         private int _resolvedPid = -1;
         private Game? _resolvedGame;
+        private Game? _resolvedApp;
         /// <summary>Programs' names for people, by path (or file name), as <see cref="FriendlyName"/> found them: read once each.</summary>
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> Names = new(StringComparer.OrdinalIgnoreCase);
         private Thread? _output;
@@ -358,8 +359,13 @@ namespace Scarlett.Services
         }
 
         /// <summary>Whether desktop controls are set to be on for what the toggle acts on: a game by its key, an app by the lists.</summary>
-        private bool OnFor(DesktopControlsSettings settings, DesktopTarget target) =>
-            target.GameKey is { } key && !Everywhere(settings) ? GameControlsService.Chosen(key) == GameControls.Mouse : DesktopControls.OnFor(settings, target.App, target.CountsAsGame, _byHand);
+        private bool OnFor(DesktopControlsSettings settings, DesktopTarget target)
+        {
+            if (target.RegisteredAppKey is { } appKey && settings.ForcedApps?.Contains(appKey) == true) return true;
+            return target.GameKey is { } key && !Everywhere(settings)
+                ? GameControlsService.Chosen(key) == GameControls.Mouse
+                : DesktopControls.OnFor(settings, target.App, target.CountsAsGame, _byHand);
+        }
 
         // ------------------------------------------------------------------ the toggle
 
@@ -577,6 +583,7 @@ namespace Scarlett.Services
             string? path = scarlett || appPid <= 4 ? null : ProgramPath(appPid);
             // Looked up with the in-game menu open too, so the toggle there acts on the game behind it.
             var game = scarlett ? null : GameInFront(appPid);
+            var registeredApp = scarlett || game != null ? null : AppInFront(appPid);
             return (window, pid, new DesktopFacts
             {
                 Sleeping = SleepCoordinator.Active,
@@ -589,6 +596,7 @@ namespace Scarlett.Services
                 GameBarOnScreen = CommandCenterBridge.GameBarOnScreen,
                 KnownGame = game?.Name,
                 KnownGameKey = game?.Key,
+                RegisteredAppKey = registeredApp?.Key,
                 MouseControlsOffered = GameControlsService.Available,
                 MouseControls = game != null && GameControlsService.Available && GameControlsService.Chosen(game.Key) == GameControls.Mouse,
                 KnownGameRefused = game != null && GameControlsService.Available ? Refused(game, appPid) : null,
@@ -645,8 +653,15 @@ namespace Scarlett.Services
             {
                 _resolvedPid = pid;
                 _resolvedGame = PowerService.GameForForegroundProcess(pid);
+                _resolvedApp = _resolvedGame == null ? PowerService.AppForForegroundProcess(pid) : null;
             }
             return _resolvedGame;
+        }
+
+        private Game? AppInFront(int pid)
+        {
+            _ = GameInFront(pid);
+            return _resolvedApp;
         }
 
         private static string ClassName(IntPtr hwnd)

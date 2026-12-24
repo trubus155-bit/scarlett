@@ -364,6 +364,17 @@ namespace Scarlett.Surfaces
             Adjust = _ => ControllerMap.SetDesktopInGame(game, !ControllerMap.DesktopInGame(game)),
         };
 
+        /// <summary>Force the Desktop map for this registered app, independently of automatic switching.</summary>
+        internal static PadRow DesktopInAppRow(Game app) => new()
+        {
+            Label = L10n.Get("DesktopControlsInApp"),
+            Detail = L10n.Get("DesktopControlsInAppDetail"),
+            Glyph = "\uE962",
+            IsOn = () => ControllerMap.Desktop.ForcedApps?.Contains(app.Key) == true,
+            Adjust = _ => ControllerMap.ChangeDesktop(settings =>
+                DesktopMap.WithForcedApp(settings, app.Key, settings.ForcedApps?.Contains(app.Key) != true)),
+        };
+
         /// <summary>Who has the controller in a game: its Controls page, or on Stable the switch for desktop controls.</summary>
         internal static PadRow ControlsRow(Game game, Action<Game> open, bool plain = false) =>
             GameControlsService.Available ? GameControlsRow(game, open, plain) : DesktopInGameRow(game);

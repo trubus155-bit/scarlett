@@ -119,6 +119,18 @@ namespace Scarlett.Tests
         }
 
         [Fact]
+        public void ForcingARegisteredAppUsesItsLibraryKey()
+        {
+            var settings = new DesktopControlsSettings();
+            var on = DesktopMap.WithForcedApp(settings, "manual:brave", on: true);
+
+            Assert.Equal(new[] { "manual:brave" }, on.ForcedApps);
+            Assert.Empty(settings.ForcedApps);
+            Assert.Equal(new[] { "manual:brave" }, DesktopMap.WithForcedApp(on, "manual:brave", on: true).ForcedApps);
+            Assert.Empty(DesktopMap.WithForcedApp(on, "manual:brave", on: false).ForcedApps);
+        }
+
+        [Fact]
         public void TurningAGameOnAndOffUsesItsKeyOnly()
         {
             var s = new DesktopControlsSettings();

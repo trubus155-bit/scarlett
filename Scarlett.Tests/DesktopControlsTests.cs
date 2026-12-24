@@ -65,6 +65,38 @@ namespace Scarlett.Tests
         }
 
         [Fact]
+        public void AForcedRegisteredAppIgnoresAutomaticSwitchingGlobalOffAndControllerOwnership()
+        {
+            var settings = new DesktopControlsSettings { Enabled = false, SwitchAutomatically = false };
+            settings.ForcedApps.Add("manual:brave");
+            settings.OffApps.Add("msedge.exe");
+            var app = Edge with
+            {
+                RegisteredAppKey = "manual:brave",
+                ControllerHolder = "Armoury Crate",
+                FullScreen = true,
+            };
+
+            var decision = Decide(app, settings);
+
+            Assert.True(decision.On);
+            Assert.Equal("forced on for registered app msedge.exe", decision.Reason);
+            Assert.Equal("msedge.exe", decision.App);
+            Assert.True(decision.CanToggle);
+            Assert.False(Decide(app with { Sleeping = true }, settings).On);
+            Assert.False(Decide(app with { ScarlettInFront = true }, settings).On);
+        }
+
+        [Fact]
+        public void AnUnforcedRegisteredAppKeepsNormalOwnershipRules()
+        {
+            var app = Edge with { RegisteredAppKey = "manual:brave", ControllerHolder = "Armoury Crate" };
+
+            Assert.Equal("Armoury Crate has the controller", Decide(app).Reason);
+            Assert.Empty(new DesktopControlsSettings().ForcedApps);
+        }
+
+        [Fact]
         public void ScarlettInFrontOrItsMenuTurnItOff()
         {
             var scarlett = Decide(Edge with { ScarlettInFront = true, ProgramPath = @"C:\Apps\Scarlett.exe" });

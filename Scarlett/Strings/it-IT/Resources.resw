@@ -4436,6 +4436,14 @@ Menu · M    View · V</value>
     <value>Il controller funziona come mouse e tastiera mentre questo gioco è in primo piano, al posto dei suoi controlli. Per un browser o un'altra app aggiunta alla scheda Giochi.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>  
+<data name="DesktopControlsInApp" xml:space="preserve">
+    <value>Controlli desktop in questa app</value>
+    <comment>GameOptionsPanels.cs</comment>
+  </data>
+<data name="DesktopControlsInAppDetail" xml:space="preserve">
+    <value>Usa la mappa desktop di Scarlett quando questa app registrata è in primo piano, al posto dei suoi controlli. Questa opzione ignora il cambio automatico e i controlli di chi gestisce il controller. Windows potrebbe bloccare l'input alle app eseguite come amministratore, a meno che anche Scarlett non venga eseguito come amministratore.</value>
+    <comment>GameOptionsPanels.cs</comment>
+  </data>
 <data name="DesktopOnGameDetail" xml:space="preserve">
     <value>I controlli desktop sono attivi in questo gioco al posto dei suoi controlli. Rimuovilo per restituire al gioco i suoi controlli.</value>
     <comment>ShellPage.DesktopControls.cs</comment>

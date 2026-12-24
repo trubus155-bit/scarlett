@@ -8134,6 +8134,14 @@
     <value>Kontroler berfungsi sebagai mouse dan keyboard di aplikasi selain game. Fitur ini nonaktif secara otomatis di dalam game (kecuali diaktifkan untuk game tertentu di opsinya), di Scarlett, serta di aplikasi yang mengambil alih kontroler sendiri.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
+  <data name="DesktopControlsInApp" xml:space="preserve">
+    <value>Kontrol desktop di aplikasi ini</value>
+    <comment>GameOptionsPanels.cs</comment>
+  </data>
+  <data name="DesktopControlsInAppDetail" xml:space="preserve">
+    <value>Gunakan peta desktop Scarlett saat aplikasi terdaftar ini berada di latar depan, menggantikan kontrol bawaannya. Opsi ini mengabaikan pergantian otomatis dan pemeriksaan pemilik kontroler. Windows mungkin memblokir input ke aplikasi yang dijalankan sebagai administrator kecuali Scarlett juga dijalankan dengan hak administrator.</value>
+    <comment>GameOptionsPanels.cs</comment>
+  </data>
   <data name="DesktopSwitchAutomatically" xml:space="preserve">
     <value>Nyalakan otomatis</value>
     <comment>ControllerPages.Desktop.cs, DesktopControlsService.cs</comment>

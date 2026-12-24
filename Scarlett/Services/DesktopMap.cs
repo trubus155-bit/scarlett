@@ -211,6 +211,15 @@ namespace Scarlett.Services
             return copy;
         }
 
+        /// <summary>A copy of the settings with desktop controls forced on or off for one registered app, by its library key.</summary>
+        public static DesktopControlsSettings WithForcedApp(DesktopControlsSettings settings, string appKey, bool on)
+        {
+            var copy = settings.Copy();
+            copy.ForcedApps.RemoveAll(key => key == appKey);
+            if (on) copy.ForcedApps.Add(appKey);
+            return copy;
+        }
+
         /// <summary>
         /// A copy of the settings with desktop controls on (or off again) in a library game, by its key. A game is off
         /// unless it is on <see cref="DesktopControlsSettings.OnGames"/>, so off just takes it off that list.

@@ -7522,6 +7522,14 @@ Menu · M    Exibir · V</value>
     <value>O controle funciona como mouse e teclado com este jogo em primeiro plano, no lugar dos controles dele. Para um navegador ou outro app adicionado à aba Jogos.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
+  <data name="DesktopControlsInApp" xml:space="preserve">
+    <value>Controles de desktop neste app</value>
+    <comment>GameOptionsPanels.cs</comment>
+  </data>
+  <data name="DesktopControlsInAppDetail" xml:space="preserve">
+    <value>Use o mapa de desktop do Scarlett enquanto este app registrado estiver em primeiro plano, no lugar dos controles próprios dele. Esta opção ignora a troca automática e as verificações de quem está controlando o controle. O Windows pode bloquear a entrada em apps executados como administrador, a menos que o Scarlett também seja executado como administrador.</value>
+    <comment>GameOptionsPanels.cs</comment>
+  </data>
   <data name="DesktopOnGameDetail" xml:space="preserve">
     <value>Os controles de área de trabalho estão ativos neste jogo no lugar dos controles dele. Remova para devolver os controles ao jogo.</value>
     <comment>ShellPage.DesktopControls.cs</comment>

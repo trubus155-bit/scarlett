@@ -37,6 +37,8 @@ namespace Scarlett.Services
         public string? KnownGame { get; init; }
         /// <summary>That game's key (Game.Key), which <see cref="DesktopControlsSettings.OnGames"/> keeps.</summary>
         public string? KnownGameKey { get; init; }
+        /// <summary>The key of a registered app in front, which <see cref="DesktopControlsSettings.ForcedApps"/> keeps.</summary>
+        public string? RegisteredAppKey { get; init; }
         /// <summary>Mouse controls are on offer (ExperimentalFeature.MouseControls).</summary>
         public bool MouseControlsOffered { get; init; }
         /// <summary>Mouse controls are chosen for that game (GameControlsService.Chosen): on whatever the switch in Settings says.</summary>
@@ -139,7 +141,7 @@ namespace Scarlett.Services
     /// What the desktop controls toggle acts on: an app by its name, or a library game by its key (<see cref="GameKey"/> and
     /// <see cref="GameName"/> are set only for a game). See <see cref="DesktopControls.ToggleTarget"/>.
     /// </summary>
-    internal readonly record struct DesktopTarget(string App, string? Path, bool CountsAsGame, string? GameKey, string? GameName);
+    internal readonly record struct DesktopTarget(string App, string? Path, bool CountsAsGame, string? GameKey, string? GameName, string? RegisteredAppKey = null);
 
     /// <summary>Which arrow keys a stick in arrow-keys mode holds.</summary>
     [Flags]
@@ -260,6 +262,7 @@ namespace Scarlett.Services
             string? game = appLike && facts.KnownGame != null ? facts.KnownGameKey : null;
             bool canToggle = appLike && (facts.KnownGame == null || game != null);
             bool countsAsGame = app != null && (facts.KnownGame != null || RulesKeepOff(app, facts));
+            bool forcedRegisteredApp = facts.RegisteredAppKey is { } registeredAppKey && Contains(settings.ForcedApps, registeredAppKey);
             DesktopDecision Off(string why) => new(false, why, canToggle ? app : null, countsAsGame, canToggle, game);
 
             // Not desktop controls, so whatever their settings say: without this the controller may do nothing there.
@@ -271,11 +274,11 @@ namespace Scarlett.Services
             // The switch in Settings is about apps and the desktop: Mouse controls are a game's own choice, and Start or
             // another of Windows' surfaces over that game keeps the pointer.
             bool overMouse = facts.MouseControlsOffered && facts.OnBehind && app != null && WindowsSurface(app, facts);
-            if (!settings.Enabled && !mouse && !overMouse) return Off("turned off in Settings");
+            if (!settings.Enabled && !mouse && !overMouse && !forcedRegisteredApp) return Off("turned off in Settings");
             if (facts.Sleeping) return Off("sleep");
             if (!facts.OnboardingDone) return Off("setup isn't finished");
             // Armoury Crate has the controller on an Ally unless Scarlett is in control, but not in a game the player chose these for.
-            if ((mouse ? facts.ChosenGameHolder : facts.ControllerHolder) is { } holder) return Off($"{holder} has the controller");
+            if (!forcedRegisteredApp && (mouse ? facts.ChosenGameHolder : facts.ControllerHolder) is { } holder) return Off($"{holder} has the controller");
             if (facts.ScarlettInFront) return Off("Scarlett is in front");
             if (facts.MenuOpen) return Off("menu open");
             // Game Bar navigates with the controller itself, over an app or a game alike. The toggle still acts on
@@ -295,6 +298,7 @@ namespace Scarlett.Services
             // ShellHost's other windows: Quick settings and the rest of Xbox mode's screens, which Windows drives with the
             // controller. They share one window, so nothing on an app list can be meant for one of them.
             if (app == ShellHost && !WindowsSurface(app, facts)) return Off("one of Windows' own screens");
+            if (forcedRegisteredApp) return new(true, $"forced on for registered app {app}", app, countsAsGame, canToggle);
             // A surface over a game that has them keeps the pointer all the same.
             if (!settings.SwitchAutomatically && !facts.TurnedOnByHand && !(facts.OnBehind && WindowsSurface(app, facts))) return Off("automatic switching is off and they weren't turned on by hand");
             if (!settings.SwitchAutomatically && facts.TurnedOnByHand && facts.TurnedOnIn == app && canToggle)
@@ -319,7 +323,7 @@ namespace Scarlett.Services
         public static DesktopTarget? ToggleTarget(DesktopDecision decision, DesktopFacts facts, DesktopTarget? last)
         {
             if (decision.CanToggle && decision.App != null)
-                return new DesktopTarget(decision.App, facts.ProgramPath, decision.CountsAsGame, decision.GameKey, decision.GameKey != null ? facts.KnownGame : null);
+                return new DesktopTarget(decision.App, facts.ProgramPath, decision.CountsAsGame, decision.GameKey, decision.GameKey != null ? facts.KnownGame : null, facts.RegisteredAppKey);
             return facts.KnownGame != null ? null : last;
         }
 

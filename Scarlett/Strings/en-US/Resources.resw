@@ -7532,6 +7532,14 @@
     <value>The controller works as mouse and keyboard in apps that aren't games. It switches off by itself in games (unless turned on for one in its options), in Scarlett and in apps that take the controller themselves.</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
+  <data name="DesktopControlsInApp" xml:space="preserve">
+    <value>Desktop controls in this app</value>
+    <comment>GameOptionsPanels.cs</comment>
+  </data>
+  <data name="DesktopControlsInAppDetail" xml:space="preserve">
+    <value>Use Scarlett's Desktop map while this registered app is in the foreground, replacing its own controls. This overrides automatic switching and controller-owner checks. Windows may block input to apps run as administrator unless Scarlett also runs as administrator.</value>
+    <comment>GameOptionsPanels.cs</comment>
+  </data>
   <data name="DesktopSwitchAutomatically" xml:space="preserve">
     <value>Switch on automatically</value>
     <comment>ControllerPages.Desktop.cs, DesktopControlsService.cs</comment>

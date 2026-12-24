@@ -2025,6 +2025,7 @@ namespace Scarlett.Services.Power
         }
 
         internal static Game? GameForForegroundProcess(int pid) => LibraryEntryForProcess(pid, LibraryService.Games);
+        internal static Game? AppForForegroundProcess(int pid) => LibraryEntryForProcess(pid, LibraryService.Apps);
 
         /// <summary>
         /// The library game or app a process belongs to. Apps count here and nowhere else: the device buttons' maps

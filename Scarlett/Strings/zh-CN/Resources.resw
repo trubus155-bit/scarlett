@@ -7524,6 +7524,14 @@ X / Y · X / Y
     <value>此游戏在前台时，控制器用作鼠标和键盘，代替游戏自身的控制。适用于添加到「游戏」标签页的浏览器或其他应用。</value>
     <comment>ShellPage.DesktopControls.cs</comment>
   </data>
+  <data name="DesktopControlsInApp" xml:space="preserve">
+    <value>在此应用中使用桌面控制</value>
+    <comment>GameOptionsPanels.cs</comment>
+  </data>
+  <data name="DesktopControlsInAppDetail" xml:space="preserve">
+    <value>此已注册应用位于前台时，使用 Scarlett 的桌面映射代替应用自身的控制。此选项会忽略自动切换和控制器占用检查。若应用以管理员身份运行，Windows 可能会阻止输入，除非 Scarlett 也以管理员身份运行。</value>
+    <comment>GameOptionsPanels.cs</comment>
+  </data>
   <data name="DesktopOnGameDetail" xml:space="preserve">
     <value>此游戏已开启桌面控制，代替其自身的控制。移除后游戏将恢复使用自身的控制。</value>
     <comment>ShellPage.DesktopControls.cs</comment>

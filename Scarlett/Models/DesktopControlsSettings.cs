@@ -33,6 +33,8 @@ namespace Scarlett.Models
         public List<string> OffApps { get; set; } = new();
         /// <summary>Apps (the same form) that count as full-screen games by the rules, turned on by hand.</summary>
         public List<string> OnApps { get; set; } = new();
+        /// <summary>Registered apps (by Game.Key) that always use desktop controls while in front, regardless of automatic switching.</summary>
+        public List<string> ForcedApps { get; set; } = new();
         /// <summary>
         /// Games in the library (by Game.Key, "manual:…", "steam:1030300") where desktop controls are on instead of the
         /// game's own controller map: a browser added to the Games tab to be frozen with Quick Resume. Every other game
@@ -57,7 +59,7 @@ namespace Scarlett.Models
         {
             Enabled = Enabled, SwitchAutomatically = SwitchAutomatically, PointerSpeed = PointerSpeed, ScrollSpeed = ScrollSpeed, LeftStick = LeftStick, RightStick = RightStick,
             Map = Copy(Map), OffApps = new List<string>(OffApps ?? new()), OnApps = new List<string>(OnApps ?? new()),
-            OnGames = new List<string>(OnGames ?? new()), IntroShown = IntroShown,
+            ForcedApps = new List<string>(ForcedApps ?? new()), OnGames = new List<string>(OnGames ?? new()), IntroShown = IntroShown,
             AimAssistStrength = AimAssistStrength, AimAssist = AimAssist, AimAssistOutline = AimAssistOutline,
         };
 
