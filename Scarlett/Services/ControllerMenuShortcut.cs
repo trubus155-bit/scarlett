@@ -1,5 +1,76 @@
+using Windows.Gaming.Input;
+
 namespace Scarlett.Services
 {
+    internal enum MenuButtonChordPreset
+    {
+        ViewMenu,
+        ViewLeftStick,
+        ViewRightStick,
+        MenuLeftStick,
+        MenuRightStick,
+    }
+
+    internal static class MenuButtonShortcutRules
+    {
+        internal static readonly MenuButtonChordPreset[] Presets =
+        [
+            MenuButtonChordPreset.ViewMenu,
+            MenuButtonChordPreset.ViewLeftStick,
+            MenuButtonChordPreset.ViewRightStick,
+            MenuButtonChordPreset.MenuLeftStick,
+            MenuButtonChordPreset.MenuRightStick,
+        ];
+
+        internal static MenuButtonChordPreset FromId(string? id) => id switch
+        {
+            "view-l3" => MenuButtonChordPreset.ViewLeftStick,
+            "view-r3" => MenuButtonChordPreset.ViewRightStick,
+            "menu-l3" => MenuButtonChordPreset.MenuLeftStick,
+            "menu-r3" => MenuButtonChordPreset.MenuRightStick,
+            _ => MenuButtonChordPreset.ViewMenu,
+        };
+
+        internal static string Id(MenuButtonChordPreset preset) => preset switch
+        {
+            MenuButtonChordPreset.ViewLeftStick => "view-l3",
+            MenuButtonChordPreset.ViewRightStick => "view-r3",
+            MenuButtonChordPreset.MenuLeftStick => "menu-l3",
+            MenuButtonChordPreset.MenuRightStick => "menu-r3",
+            _ => "view-menu",
+        };
+
+        internal static GamepadButtons Buttons(MenuButtonChordPreset preset) => preset switch
+        {
+            MenuButtonChordPreset.ViewLeftStick => GamepadButtons.View | GamepadButtons.LeftThumbstick,
+            MenuButtonChordPreset.ViewRightStick => GamepadButtons.View | GamepadButtons.RightThumbstick,
+            MenuButtonChordPreset.MenuLeftStick => GamepadButtons.Menu | GamepadButtons.LeftThumbstick,
+            MenuButtonChordPreset.MenuRightStick => GamepadButtons.Menu | GamepadButtons.RightThumbstick,
+            _ => GamepadButtons.View | GamepadButtons.Menu,
+        };
+
+        internal static bool IsDown(GamepadButtons buttons, MenuButtonChordPreset preset)
+        {
+            var chord = Buttons(preset);
+            return (buttons & chord) == chord;
+        }
+
+        internal static string Name(MenuButtonChordPreset preset)
+        {
+            var (first, second) = preset switch
+            {
+                MenuButtonChordPreset.ViewLeftStick => ("DesktopButtonView", "LeftStickClick"),
+                MenuButtonChordPreset.ViewRightStick => ("DesktopButtonView", "RightStickClick"),
+                MenuButtonChordPreset.MenuLeftStick => ("DesktopButtonMenu", "LeftStickClick"),
+                MenuButtonChordPreset.MenuRightStick => ("DesktopButtonMenu", "RightStickClick"),
+                _ => ("DesktopButtonView", "DesktopButtonMenu"),
+            };
+            return $"{L10n.Get(first)} + {L10n.Get(second)}";
+        }
+
+        internal static string Name(string? id) => Name(FromId(id));
+    }
+
     /// <summary>Fires once per press, after a released state has been observed.</summary>
     internal sealed class ControllerMenuShortcut
     {

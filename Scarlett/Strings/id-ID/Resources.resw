@@ -2944,7 +2944,7 @@
     <comment>ShellPage.Settings.cs</comment>
   </data>
   <data name="MenuButtonDescription" xml:space="preserve">
-    <value>Cara membuka menu dalam game Scarlett dan kembali ke Beranda: tekan View dan Menu bersamaan, atau tekan tombol Xbox. Saat Scarlett berjalan, pintasan Windows pada tombol tersebut dinonaktifkan: View + Menu berfungsi sebagai tombol Guide di dalam aplikasi, sedangkan tombol Xbox terhubung ke Game Bar.</value>
+    <value>Pilih View + Menu, View atau Menu dengan klik L3/R3, atau tombol Xbox untuk membuka menu dalam game Scarlett. Pintasan Windows View + Menu hanya dinonaktifkan saat preset View + Menu dipilih.</value>
     <comment>ShellPage.Settings.cs</comment>
   </data>
   <data name="StartScarlettAtSignIn" xml:space="preserve">

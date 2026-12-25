@@ -15,38 +15,43 @@ namespace Scarlett.Services
     }
 
     /// <summary>
-    /// The latest reading of every controller BackgroundGamepad hears, and the View + Menu chord. Every report counts here,
+    /// The latest reading of every controller BackgroundGamepad hears, and the menu shortcut chords. Every report counts here,
     /// one that repeats the last too: a held button stays input. Free of Windows calls, so the tests can check it. Used
     /// under its owner's lock.
     /// </summary>
     internal sealed class PadReadings
     {
-        private const GamepadButtons MenuChord = GamepadButtons.Menu | GamepadButtons.View;
-
         private readonly Dictionary<IntPtr, PadReading> _readings = new();
-        private bool _chordSeen;
+        private readonly Dictionary<IntPtr, HashSet<GamepadButtons>> _chordsSeen = new();
 
         /// <summary>A report's reading. True when the controller is in use, or this is the first report after it was.</summary>
         public bool Store(IntPtr device, PadReading reading)
         {
             bool wake = reading.InUse || (_readings.TryGetValue(device, out var before) && (before.InUse || before.Buttons != reading.Buttons));
             _readings[device] = reading;
-            if ((reading.Buttons & MenuChord) == MenuChord) _chordSeen = true;
+            if (!_chordsSeen.TryGetValue(device, out var chords))
+                _chordsSeen[device] = chords = new HashSet<GamepadButtons>();
+            foreach (var preset in MenuButtonShortcutRules.Presets)
+            {
+                var chord = MenuButtonShortcutRules.Buttons(preset);
+                if ((reading.Buttons & chord) == chord) chords.Add(chord);
+            }
             return wake;
         }
 
-        /// <summary>
-        /// View and Menu are down together, or were since the last call: a quick press can start and end between two
-        /// polls, so every report that shows it is remembered until asked for.
-        /// </summary>
-        public bool TakeMenuChord()
+        /// <summary>A chord is down, or was since its last call: a quick press between polls still counts once.</summary>
+        public bool TakeChord(GamepadButtons chord)
         {
-            bool seen = _chordSeen;
-            _chordSeen = false;
-            foreach (var reading in _readings.Values)
-                if ((reading.Buttons & MenuChord) == MenuChord) return true;
-            return seen;
+            bool seen = false, down = false;
+            foreach (var pair in _readings)
+            {
+                down |= (pair.Value.Buttons & chord) == chord;
+                if (_chordsSeen.TryGetValue(pair.Key, out var chords)) seen |= chords.Remove(chord);
+            }
+            return down || seen;
         }
+
+        public bool TakeMenuChord() => TakeChord(GamepadButtons.Menu | GamepadButtons.View);
 
         /// <summary>Every controller's latest state.</summary>
         public IReadOnlyCollection<PadReading> Values => _readings.Values;
@@ -55,13 +60,17 @@ namespace Scarlett.Services
         public bool Last(IntPtr device, out PadReading reading) => _readings.TryGetValue(device, out reading);
 
         /// <summary>A controller is gone: nothing it last showed stays down.</summary>
-        public void Forget(IntPtr device) => _readings.Remove(device);
+        public void Forget(IntPtr device)
+        {
+            _readings.Remove(device);
+            _chordsSeen.Remove(device);
+        }
 
         /// <summary>Nobody listens any more.</summary>
         public void Clear()
         {
             _readings.Clear();
-            _chordSeen = false;
+            _chordsSeen.Clear();
         }
 
         /// <summary>Every controller's latest state, combined.</summary>

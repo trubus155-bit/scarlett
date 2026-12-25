@@ -527,6 +527,8 @@ namespace Scarlett.Models
         public Dictionary<string, string>? PressShortcuts { get; set; }
         /// <summary>Living-room PC: the Xbox button is the menu button instead of View + Menu.</summary>
         public bool XboxButtonMenu { get; set; }
+        /// <summary>Living-room PC: the controller chord that opens Scarlett's menu when the Xbox button is not used.</summary>
+        public string MenuButtonChord { get; set; } = "view-menu";
         /// <summary>
         /// Windows' "controller opens Game Bar" value from before Scarlett turned it off (-1: it wasn't set): for the
         /// living-room menu button. Builds before Scarlett offered the Xbox button only while it is free turned it off for

@@ -439,9 +439,11 @@ import the release certificate first if you have it).
 
 For an unpackaged portable build, run `powershell -ExecutionPolicy Bypass -File scripts\portable.ps1` (or add
 `-Platform ARM64`). The output is `dist\portable-x64` (or `dist\portable-ARM64`); point a custom launcher such as AnyFSE
-at `Scarlett.exe`. It does not register Scarlett as a Gaming Home app or provide package-only startup, widget, or in-app
-MSIX update features. Windows App Runtime must be installed for this framework-dependent build. Its settings and data
-are kept separately under `%LOCALAPPDATA%\Scarlett.Portable`.
+at `Scarlett.exe`. The .NET assemblies and runtime are bundled into the executable; the four WinUI files
+(`App.xbf`, `MainWindow.xbf`, `resources.pri` and `Scarlett.pri`) must remain beside it, with `Assets`, `Controls` and
+`Pages` as companion folders. It does not register Scarlett as a Gaming Home app or provide package-only startup,
+widget, or in-app MSIX update features. Windows App Runtime must be installed for this framework-dependent build. Its
+settings and data are kept separately under `%LOCALAPPDATA%\Scarlett.Portable`.
 
 ## Troubleshooting
 

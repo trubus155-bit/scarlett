@@ -2460,7 +2460,7 @@
     <comment>ShellPage.Settings.cs</comment>
   </data>
   <data name="MenuButtonDescription" xml:space="preserve">
-    <value>ما يفتح قائمة اللعبة في Scarlett ويعيدك إلى الرئيسية: الضغط على زر العرض وزر القائمة معًا، أو زر Xbox. أثناء تشغيل Scarlett يتم إيقاف اختصار Windows على هذا الزر: العرض + القائمة كزر الدليل في التطبيقات، أو Game Bar على زر Xbox.</value>
+    <value>اختر العرض + القائمة، أو العرض أو القائمة مع نقرة L3/R3، أو زر Xbox لفتح قائمة اللعبة في Scarlett. يتم تعطيل اختصار Windows للعرض + القائمة فقط عند اختيار هذا الإعداد المسبق.</value>
     <comment>ShellPage.Settings.cs</comment>
   </data>
   <data name="PreviewInGameMenu" xml:space="preserve">

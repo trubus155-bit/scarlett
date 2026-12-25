@@ -20,6 +20,9 @@ namespace Scarlett
         [STAThread]
         public static int Main(string[] args)
         {
+#if SCARLETT_PORTABLE
+            Environment.SetEnvironmentVariable("MICROSOFT_WINDOWSAPPRUNTIME_BASE_DIRECTORY", AppContext.BaseDirectory);
+#endif
             // The power button daemon is this executable with a flag: no WinUI, no single-instance key.
             if (Services.Sleep.PowerButtonDaemon.IsDaemonLaunch(args)) return Services.Sleep.PowerButtonDaemon.Run(args);
             // So is the guard that takes a boost off a ROG Ally once Scarlett is gone.

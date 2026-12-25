@@ -694,7 +694,7 @@
   <data name="MenuButton" xml:space="preserve"><value>Botón de menú</value></data>
   <data name="MenuButtonViewAndMenu" xml:space="preserve"><value>View + Menu</value></data>
   <data name="MenuButtonXbox" xml:space="preserve"><value>Botón Xbox</value></data>
-  <data name="MenuButtonDescription" xml:space="preserve"><value>Qué abre el menú en juego de Scarlett y te devuelve a Inicio: View y Menu pulsados a la vez, o el botón Xbox. Mientras Scarlett se ejecuta, desactiva el acceso directo de Windows de ese botón: View + Menu como botón Guía en las apps, o Game Bar en el botón Xbox.</value></data>
+  <data name="MenuButtonDescription" xml:space="preserve"><value>Elige View + Menu, View o Menu con un clic en L3/R3, o el botón Xbox para abrir el menú en juego de Scarlett. El acceso directo View + Menu de Windows solo se desactiva al seleccionar ese ajuste preestablecido.</value></data>
   <data name="PreviewInGameMenu" xml:space="preserve"><value>Vista previa del menú</value></data>
   <data name="StartScarlettAtSignIn" xml:space="preserve"><value>Iniciar Scarlett al iniciar sesión</value></data>
   <data name="StartScarlettAtSignInDescription" xml:space="preserve"><value>Abre automáticamente el launcher a pantalla completa al iniciar sesión en Windows.</value></data>

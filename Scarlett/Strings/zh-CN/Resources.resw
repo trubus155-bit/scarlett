@@ -2460,7 +2460,7 @@
     <comment>ShellPage.Settings.cs</comment>
   </data>
   <data name="MenuButtonDescription" xml:space="preserve">
-    <value>打开 Scarlett 游戏内菜单并返回主页的方式：同时按 视图 和 菜单，或按 Xbox 键。Scarlett 运行时，该按键上的 Windows 快捷功能会被关闭：视图 + 菜单 作为应用内的 Guide 键，Xbox 键 则对应 Game Bar。</value>
+    <value>选择“视图 + 菜单”、“视图或菜单 + L3/R3 按键”，或 Xbox 键来打开 Scarlett 游戏内菜单。只有选中“视图 + 菜单”预设时，才会禁用 Windows 的“视图 + 菜单”快捷键。</value>
     <comment>ShellPage.Settings.cs</comment>
   </data>
   <data name="PreviewInGameMenu" xml:space="preserve">

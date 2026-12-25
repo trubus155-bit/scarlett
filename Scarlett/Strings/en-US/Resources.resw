@@ -2461,7 +2461,7 @@
     <comment>ShellPage.Settings.cs</comment>
   </data>
   <data name="MenuButtonDescription" xml:space="preserve">
-    <value>What opens Scarlett’s in-game menu and brings you back to Home: View and Menu pressed together, or the Xbox button. While Scarlett is running it turns off the Windows shortcut on that button: View + Menu as the Guide button in apps, or Game Bar on the Xbox button.</value>
+    <value>Choose View + Menu, View or Menu with an L3/R3 click, or the Xbox button to open Scarlett’s in-game menu. Windows’ View + Menu shortcut is disabled only when the View + Menu preset is selected.</value>
     <comment>ShellPage.Settings.cs</comment>
   </data>
   <data name="PreviewInGameMenu" xml:space="preserve">

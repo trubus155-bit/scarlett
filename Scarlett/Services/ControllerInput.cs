@@ -357,13 +357,13 @@ namespace Scarlett.Services
         private static bool IsDirection(PadButton b) =>
             b is PadButton.Up or PadButton.Down or PadButton.Left or PadButton.Right;
 
-        /// <summary>View and Menu are pressed together, or were since the last call (a DualSense's Create + Options).</summary>
-        internal static bool IsMenuChordDown()
+        /// <summary>A configured menu chord is pressed together, or was since the last poll.</summary>
+        internal static bool IsMenuChordDown(GamepadButtons chord)
         {
-            const ushort viewAndMenu = 0x0030;
-            bool down = BackgroundGamepad.TakeMenuChord() || DualSenseInput.TakeMenuChord();
+            bool down = BackgroundGamepad.TakeChord(chord) || DualSenseInput.TakeChord(chord);
+            ushort xinputChord = PadButtonNumbers.ToXInput(chord);
             for (uint slot = 0; slot < 4; slot++)
-                if (XInputGetState(slot, out var state) == 0 && (state.Buttons & viewAndMenu) == viewAndMenu) down = true;
+                if (XInputGetState(slot, out var state) == 0 && (state.Buttons & xinputChord) == xinputChord) down = true;
             return down;
         }
 

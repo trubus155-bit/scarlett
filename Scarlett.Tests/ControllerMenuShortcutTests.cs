@@ -1,10 +1,36 @@
 using Scarlett.Services;
+using Windows.Gaming.Input;
 using Xunit;
 
 namespace Scarlett.Tests
 {
     public class ControllerMenuShortcutTests
     {
+        [Fact]
+        public void Presets_require_both_buttons()
+        {
+            AssertPreset(MenuButtonChordPreset.ViewMenu, GamepadButtons.View, GamepadButtons.Menu);
+            AssertPreset(MenuButtonChordPreset.ViewLeftStick, GamepadButtons.View, GamepadButtons.LeftThumbstick);
+            AssertPreset(MenuButtonChordPreset.ViewRightStick, GamepadButtons.View, GamepadButtons.RightThumbstick);
+            AssertPreset(MenuButtonChordPreset.MenuLeftStick, GamepadButtons.Menu, GamepadButtons.LeftThumbstick);
+            AssertPreset(MenuButtonChordPreset.MenuRightStick, GamepadButtons.Menu, GamepadButtons.RightThumbstick);
+        }
+
+        [Fact]
+        public void Preset_ids_round_trip_and_unknown_values_use_the_original_shortcut()
+        {
+            foreach (var preset in MenuButtonShortcutRules.Presets)
+                Assert.Equal(preset, MenuButtonShortcutRules.FromId(MenuButtonShortcutRules.Id(preset)));
+            Assert.Equal(MenuButtonChordPreset.ViewMenu, MenuButtonShortcutRules.FromId("unknown"));
+        }
+
+        private static void AssertPreset(MenuButtonChordPreset preset, GamepadButtons first, GamepadButtons second)
+        {
+            Assert.True(MenuButtonShortcutRules.IsDown(first | second, preset));
+            Assert.False(MenuButtonShortcutRules.IsDown(first, preset));
+            Assert.False(MenuButtonShortcutRules.IsDown(second, preset));
+        }
+
         [Fact]
         public void FiresOncePerPress()
         {

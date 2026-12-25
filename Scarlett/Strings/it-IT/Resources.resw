@@ -5273,7 +5273,7 @@ Menu · M    View · V</value>
     <comment>ShellPage.Settings.cs</comment>
   </data>  
 <data name="MenuButtonDescription" xml:space="preserve">
-    <value>Cosa apre il menu di gioco di Scarlett e ti riporta in Home: View e Menu premuti insieme, oppure il tasto Xbox. Mentre Scarlett è in esecuzione disattiva la scorciatoia di Windows su quel tasto: View + Menu come tasto Guide nelle app, oppure Game Bar sul tasto Xbox.</value>
+    <value>Scegli View + Menu, View o Menu con un clic su L3/R3 oppure il tasto Xbox per aprire il menu di gioco di Scarlett. La scorciatoia Windows View + Menu viene disattivata solo quando è selezionata la preimpostazione View + Menu.</value>
     <comment>ShellPage.Settings.cs</comment>
   </data>  
 <data name="PreviewInGameMenu" xml:space="preserve">

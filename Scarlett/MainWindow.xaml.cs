@@ -446,7 +446,9 @@ namespace Scarlett
             int? xboxButton = WindowsControllerShortcuts.Apply(WindowsControllerShortcuts.XboxButton,
                 WindowsControllerShortcuts.XboxButtonOff(livingRoomMenu, livingRoomTakes, xboxAllyTakesButton: false), data.WindowsXboxButtonBefore);
             int? viewAndMenu = WindowsControllerShortcuts.Apply(WindowsControllerShortcuts.ViewAndMenu,
-                livingRoomMenu && !data.XboxButtonMenu, data.WindowsViewAndMenuBefore);
+                livingRoomMenu && !data.XboxButtonMenu
+                    && MenuButtonShortcutRules.FromId(data.MenuButtonChord) == MenuButtonChordPreset.ViewMenu,
+                data.WindowsViewAndMenuBefore);
             if (xboxButton == data.WindowsXboxButtonBefore && viewAndMenu == data.WindowsViewAndMenuBefore) return;
             data.WindowsXboxButtonBefore = xboxButton;
             data.WindowsViewAndMenuBefore = viewAndMenu;
@@ -505,7 +507,8 @@ namespace Scarlett
                 if (_traceInGame) { _traceInGame = false; _traceXboxDown = false; DebugLogger.Log("[Shortcut] back over Home: a PS press does nothing here"); }
                 return;
             }
-            if (!_traceInGame) { _traceInGame = true; DebugLogger.Log("[Shortcut] over a game: watching the PS button, the Xbox button and View+Menu"); }
+            var menuChord = MenuButtonShortcutRules.FromId(SettingsStore.Data.MenuButtonChord);
+            if (!_traceInGame) { _traceInGame = true; DebugLogger.Log($"[Shortcut] over a game: watching the PS button, the Xbox button and {MenuButtonShortcutRules.Name(menuChord)}"); }
             // One menu button at a time: a tap of the Xbox button, or View and Menu pressed together. The DualSense's
             // PS button stands in for the Xbox button on a PlayStation pad whatever the setting says (Windows takes no
             // shortcut of its own on it). A wrapped pad (Steam Input &c.) reports its PS button as the Xbox button
@@ -518,8 +521,8 @@ namespace Scarlett
             if (xboxDown) psPressed = false;
             bool xboxPressed = xboxButton
                 ? _xboxTap.Poll(xboxDown, Environment.TickCount64)
-                : _menuPress.Poll(ControllerInput.IsMenuChordDown());
-            if (xboxPressed) DebugLogger.Log($"[Shortcut] {(xboxButton ? "xbox button tap" : "View+Menu chord")} fired");
+                : _menuPress.Poll(ControllerInput.IsMenuChordDown(MenuButtonShortcutRules.Buttons(menuChord)));
+            if (xboxPressed) DebugLogger.Log($"[Shortcut] {(xboxButton ? "xbox button tap" : MenuButtonShortcutRules.Name(menuChord) + " chord")} fired");
             bool psTapFired = !xboxPressed && _psTap.Poll(psPressed, Environment.TickCount64); // a PS press held past the tap window fires nothing
             if (psTapFired) DebugLogger.Log("[Shortcut] PS button tap fired");
             if (!xboxPressed && !psTapFired) return;

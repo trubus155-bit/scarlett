@@ -170,10 +170,10 @@ namespace Scarlett.Services
             // below would take them away for good), leaving a PlayStation pad deaf for the life of the process.
         }
 
-        /// <summary>View and Menu are down together, or were since the last call (<see cref="PadReadings.TakeMenuChord"/>).</summary>
-        internal static bool TakeMenuChord()
+        /// <summary>A menu shortcut chord is down, or was since the last call.</summary>
+        internal static bool TakeChord(GamepadButtons chord)
         {
-            lock (Lock) return Readings.TakeMenuChord();
+            lock (Lock) return Readings.TakeChord(chord);
         }
 
         /// <summary>Every listened-to controller's latest state, combined.</summary>

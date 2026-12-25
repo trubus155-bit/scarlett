@@ -17,7 +17,7 @@ namespace Scarlett.Services
     /// The buttons come out as the Xbox buttons they sit
     /// opposite (Cross is A, Circle is B, Square is X, Triangle is Y, Create is View, Options is Menu), so
     /// ControllerInput drives Scarlett's screens with them like any other controller. The PS button has no Xbox
-    /// opposite: it is latched for the menu shortcut, and so is Create + Options, standing in for View + Menu.
+    /// opposite: it is latched for the menu shortcut, as are its preset chords.
     /// </summary>
     internal static class DualSenseInput
     {
@@ -27,9 +27,9 @@ namespace Scarlett.Services
         private static WndProc? _proc;
         private static IntPtr _window;
         private static volatile bool _running;
-        // The PS button and the Create + Options chord: latched until asked for (MainWindow's menu shortcut polls).
+        // The PS button and menu shortcut chords: latched until asked for (MainWindow's menu shortcut polls).
         private static int _guideSeen;
-        private static int _chordSeen;
+        private static readonly Dictionary<IntPtr, HashSet<GamepadButtons>> ChordsSeen = new();
         private static int _reportErrors;
 
         /// <summary>Start listening. Once is enough; later calls do nothing.</summary>
@@ -50,8 +50,6 @@ namespace Scarlett.Services
             var window = Interlocked.CompareExchange(ref _window, IntPtr.Zero, IntPtr.Zero);
             if (window != IntPtr.Zero) PostMessage(window, WmQuit, IntPtr.Zero, IntPtr.Zero);
         }
-
-        private const GamepadButtons Chord = GamepadButtons.Menu | GamepadButtons.View;
 
         /// <summary>Every pad's latest state, combined (as BackgroundGamepad.Current does for Xbox pads).</summary>
         internal static PadReading Current
@@ -95,19 +93,20 @@ namespace Scarlett.Services
         internal static bool TakeGuidePress() => Interlocked.Exchange(ref _guideSeen, 0) != 0;
 
         /// <summary>
-        /// Create and Options were pressed together since the last call, or are: a quick press can start and end
-        /// between two polls, so every report that shows the chord is remembered until asked for (as
-        /// BackgroundGamepad.TakeMenuChord does for View + Menu).
+        /// A menu shortcut chord is down, or was since the last call: a quick press between polls still counts once.
         /// </summary>
-        internal static bool TakeMenuChord()
+        internal static bool TakeChord(GamepadButtons chord)
         {
-            bool seen = Interlocked.Exchange(ref _chordSeen, 0) != 0;
             lock (Lock)
             {
-                foreach (var reading in Readings.Values)
-                    if ((reading.Buttons & Chord) == Chord) return true;
+                bool seen = false, down = false;
+                foreach (var pair in Readings)
+                {
+                    down |= (pair.Value.Buttons & chord) == chord;
+                    if (ChordsSeen.TryGetValue(pair.Key, out var chords)) seen |= chords.Remove(chord);
+                }
+                return down || seen;
             }
-            return seen;
         }
 
         private const uint WmQuit = 0x0012;
@@ -152,6 +151,7 @@ namespace Scarlett.Services
                     foreach (var device in Devices.Values) device?.Release();
                     Devices.Clear();
                     Readings.Clear();
+                    ChordsSeen.Clear();
                 }
             }
         }
@@ -269,6 +269,7 @@ namespace Scarlett.Services
                     lock (Lock)
                     {
                         Readings.Remove(lParam);
+                        ChordsSeen.Remove(lParam);
                         if (Devices.Remove(lParam, out var device)) device?.Release();
                     }
                     BackgroundGamepad.Forget(lParam); // it hears the same reports, so it forgets the pad with us
@@ -346,10 +347,19 @@ namespace Scarlett.Services
         {
             if (DeviceFor(reports.Device) is not { } device) return false;
             // The latest report is the last one in the batch.
-            var (reading, guide, chord) = device.Decode(reports.Latest.ToArray());
-            lock (Lock) Readings[reports.Device] = reading;
+            var (reading, guide) = device.Decode(reports.Latest.ToArray());
+            lock (Lock)
+            {
+                Readings[reports.Device] = reading;
+                if (!ChordsSeen.TryGetValue(reports.Device, out var chords))
+                    ChordsSeen[reports.Device] = chords = new HashSet<GamepadButtons>();
+                foreach (var preset in MenuButtonShortcutRules.Presets)
+                {
+                    var chord = MenuButtonShortcutRules.Buttons(preset);
+                    if ((reading.Buttons & chord) == chord) chords.Add(chord);
+                }
+            }
             if (guide) Interlocked.Exchange(ref _guideSeen, 1);
-            if (chord) Interlocked.Exchange(ref _chordSeen, 1);
             if (reading.InUse) UserActivity.Note();
             return reading.InUse || guide;
         }
@@ -498,7 +508,7 @@ namespace Scarlett.Services
                 DebugLogger.Log($"[Pad] dualsense values: {string.Join(", ", layout)}");
             }
 
-            public (PadReading Reading, bool Guide, bool Chord) Decode(byte[] report)
+            public (PadReading Reading, bool Guide) Decode(byte[] report)
             {
                 _report = report;
                 GamepadButtons buttons = 0;
@@ -517,8 +527,6 @@ namespace Scarlett.Services
                     _decodeLogged = true;
                     DebugLogger.Log($"[Pad] dualsense: a report wouldn't decode (report id {report[0]:X2})");
                 }
-                bool chord = (buttons & Chord) == Chord;
-
                 // D-pad: a hat switch, as every HID pad's is (0 = up, clockwise in eighths; centered is outside the
                 // range — a DualSense's neutral is 8).
                 if (Value(0x39) is (int hat, var (min, max)) && HatSwitch.Direction(hat, min, max) is int direction)
@@ -543,7 +551,7 @@ namespace Scarlett.Services
                     DebugLogger.Log($"[Pad] dualsense input: usages [{string.Join(",", _usages[..shown])}] hat {Value(0x39)?.Value} stick {x:0.00},{y:0.00} right stick {rx:0.00},{ry:0.00} triggers {lt:0.00},{rt:0.00} -> {buttons}");
                 }
                 _wasMoved = moved;
-                return (new PadReading(buttons, x, y, lt, rt, rx, ry), guide, chord);
+                return (new PadReading(buttons, x, y, lt, rt, rx, ry), guide);
             }
 
             private (int Value, (int Min, int Max) Range)? Value(ushort usage, ushort page = 0x01)

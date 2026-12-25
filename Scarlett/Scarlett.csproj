@@ -30,6 +30,14 @@
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
     <EnablePreviewMsixTooling>true</EnablePreviewMsixTooling>
+    <DefineConstants>$(DefineConstants);SCARLETT_PORTABLE</DefineConstants>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <DebugType>None</DebugType>
+    <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' != 'Debug'">
@@ -49,6 +57,10 @@
   <ItemGroup>
     <Manifest Include="$(ApplicationManifest)" />
     <None Update="CustomCapability.SCCD" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(Portable)' == 'true'">
+    <Content Update="Assets\**\*" ExcludeFromSingleFile="true" />
   </ItemGroup>
 
   <!-- App icons, tiles and splash (generated from Assets\Source\ScarlettMark.svg). -->

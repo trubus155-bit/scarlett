@@ -97,6 +97,35 @@ namespace Scarlett.Tests
         }
 
         [Fact]
+        public void A_custom_chord_tap_is_remembered_once()
+        {
+            var chord = GamepadButtons.View | GamepadButtons.RightThumbstick;
+            _readings.Store(Pad, new PadReading(chord, 0, 0, 0, 0));
+            _readings.Store(Pad, default);
+            Assert.True(_readings.TakeChord(chord));
+            Assert.False(_readings.TakeChord(chord));
+        }
+
+        [Fact]
+        public void Separate_chords_do_not_create_a_false_combination()
+        {
+            _readings.Store(Pad, new PadReading(GamepadButtons.View | GamepadButtons.LeftThumbstick, 0, 0, 0, 0));
+            _readings.Store(Pad, default);
+            _readings.Store(Pad, new PadReading(GamepadButtons.Menu | GamepadButtons.RightThumbstick, 0, 0, 0, 0));
+            _readings.Store(Pad, default);
+            Assert.False(_readings.TakeChord(GamepadButtons.Menu | GamepadButtons.LeftThumbstick));
+        }
+
+        [Fact]
+        public void Unplugging_a_pad_discards_its_unpolled_chord()
+        {
+            var chord = GamepadButtons.View | GamepadButtons.RightThumbstick;
+            _readings.Store(Pad, new PadReading(chord, 0, 0, 0, 0));
+            _readings.Forget(Pad);
+            Assert.False(_readings.TakeChord(chord));
+        }
+
+        [Fact]
         public void A_pad_unplugged_with_a_button_down_leaves_nothing_down()
         {
             Report(A);

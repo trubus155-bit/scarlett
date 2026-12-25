@@ -42,15 +42,9 @@ namespace Scarlett.Surfaces
             // (MainWindow.ApplyWindowsShortcuts).
             if (DeviceProfile.IsLivingRoom)
                 rows.Add(new() { Label = L10n.Get("MenuButton"), Glyph = "", Detail = L10n.Get("MenuButtonDescription"),
-                    Options = MenuButtonOptions(),
-                    Selected = () => d.XboxButtonMenu ? 1 : 0,
+                    OpensPage = true, Value = () => LivingRoomPanels.MenuButtonName,
                     Note = () => XboxModeNote(LivingRoomXboxRole.Menu),
-                    Choose = i =>
-                    {
-                        d.XboxButtonMenu = i == 1;
-                        Saved(nameof(d.XboxButtonMenu));
-                        Settings.Rebuild();
-                    } });
+                    Invoke = OpenMenuButtonPage });
             rows.AddRange(LeaveXboxModeRows(LivingRoomXboxRole.Menu));
             rows.Add(new() { Label = L10n.Get("InGameMenu"), Glyph = "",
                 Detail = DeviceProfile.IsLivingRoom ? L10n.Format("LivingRoomGameMenuShortcut", LivingRoomPanels.MenuButtonName) : L10n.Get("InGameMenuDescription"),
@@ -131,15 +125,61 @@ namespace Scarlett.Surfaces
             return L10n.Format(key, L10n.Get(systemButton.NameKey));
         }
 
-        private static string[] MenuButtonOptions() => new[] { L10n.Get("MenuButtonViewAndMenu"), L10n.Get("MenuButtonXbox") };
-
-        /// <summary>"Menu on"; on a living-room PC "Menu on · View + Menu".</summary>
+        /// <summary>"Menu on"; on a living-room PC it also names the selected menu shortcut.</summary>
         private static string InGameSummary()
         {
             var d = SettingsStore.Data;
             var parts = new List<string> { L10n.Get(d.InGameMenu ? "MenuOn" : "MenuOff") };
-            if (DeviceProfile.IsLivingRoom) parts.Add(MenuButtonOptions()[d.XboxButtonMenu ? 1 : 0]);
+            if (DeviceProfile.IsLivingRoom) parts.Add(LivingRoomPanels.MenuButtonName);
             return string.Join(" · ", parts);
+        }
+
+        private void OpenMenuButtonPage()
+        {
+            var d = SettingsStore.Data;
+            var page = new PadPanel(PanelSide.Full, L10n.Get("InGame"), L10n.Get("MenuButton"),
+                settingsRows: Settings.Active != null);
+            var rows = new List<PadRow>
+            {
+                PadRow.Section(L10n.Get("MenuButton")),
+            };
+            foreach (var preset in MenuButtonShortcutRules.Presets)
+            {
+                var selected = preset;
+                rows.Add(new PadRow
+                {
+                    Label = MenuButtonShortcutRules.Name(selected),
+                    Value = () => !d.XboxButtonMenu
+                        && MenuButtonShortcutRules.FromId(d.MenuButtonChord) == selected ? "✓" : "",
+                    Invoke = () => ChooseMenuButton(page, selected),
+                });
+            }
+            rows.Add(new PadRow
+            {
+                Label = L10n.Get("MenuButtonXbox"),
+                Value = () => d.XboxButtonMenu ? "✓" : "",
+                Invoke = () => ChooseXboxMenuButton(page),
+            });
+            page.List.SetRows(rows);
+            Settings.OpenPage(page, L10n.Get("MenuButton"), L10n.Get("MenuButtonDescription"));
+        }
+
+        private void ChooseMenuButton(PadPanel page, MenuButtonChordPreset preset)
+        {
+            var d = SettingsStore.Data;
+            d.XboxButtonMenu = false;
+            d.MenuButtonChord = MenuButtonShortcutRules.Id(preset);
+            Saved(nameof(d.MenuButtonChord));
+            page.Back?.Invoke();
+            Settings.Refresh();
+        }
+
+        private void ChooseXboxMenuButton(PadPanel page)
+        {
+            SettingsStore.Data.XboxButtonMenu = true;
+            Saved(nameof(SettingsStore.Data.XboxButtonMenu));
+            page.Back?.Invoke();
+            Settings.Refresh();
         }
     }
 }

@@ -44,7 +44,9 @@ namespace Scarlett.Surfaces
         }
 
         /// <summary>The living-room menu button as hints name it (Settings → In game → Menu button).</summary>
-        internal static string MenuButtonName => SettingsStore.Data.XboxButtonMenu ? L10n.Get("TheXboxButton") : L10n.Get("MenuButtonViewAndMenu");
+        internal static string MenuButtonName => SettingsStore.Data.XboxButtonMenu
+            ? L10n.Get("TheXboxButton")
+            : MenuButtonShortcutRules.Name(SettingsStore.Data.MenuButtonChord);
 
         public void OpenQuickSettings() => _model.Run(LivingRoomViewModel.OpenQuickSettings);
 
