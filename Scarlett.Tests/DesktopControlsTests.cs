@@ -56,12 +56,43 @@ namespace Scarlett.Tests
         }
 
         [Fact]
-        public void SleepSetupAndAnotherAppWithTheControllerTurnItOff()
+        public void SleepSetupAndDisabledAutomaticSwitchingTurnThemOff()
         {
             Assert.Equal("sleep", Decide(Edge with { Sleeping = true }).Reason);
             Assert.Equal("setup isn't finished", Decide(Edge with { OnboardingDone = false }).Reason);
-            Assert.Equal("Armoury Crate has the controller", Decide(Edge with { ControllerHolder = "Armoury Crate" }).Reason);
-            Assert.False(Decide(Edge with { ControllerHolder = "Armoury Crate" }).On);
+            var manualOnly = new DesktopControlsSettings { SwitchAutomatically = false };
+            Assert.Equal("Armoury Crate has the controller",
+                Decide(Edge with { ControllerHolder = "Armoury Crate" }, manualOnly).Reason);
+            Assert.False(Decide(Edge with { ControllerHolder = "Armoury Crate" }, manualOnly).On);
+        }
+
+        [Fact]
+        public void UnregisteredDesktopAppsSwitchOnEvenWhileArmouryCrateOwnsTheController()
+        {
+            var decision = Decide(Edge with { ControllerHolder = "Armoury Crate" });
+
+            Assert.True(decision.On);
+            Assert.Equal("msedge.exe", decision.App);
+            Assert.True(decision.CanToggle);
+        }
+
+        [Fact]
+        public void AutomaticAppControlStillRespectsOffListAndDoesNotTakeOverUnknownGames()
+        {
+            var settings = new DesktopControlsSettings();
+            settings.OffApps.Add("msedge.exe");
+
+            Assert.Equal("turned off in msedge.exe", Decide(Edge, settings).Reason);
+            Assert.False(Decide(Edge with { ControllerHolder = "Armoury Crate" }, settings).On);
+
+            var unknownGame = Edge with
+            {
+                ProgramPath = @"D:\Games\Indie\indie.exe",
+                FullScreen = true,
+                ControllerHolder = "Armoury Crate",
+            };
+            Assert.Equal("Armoury Crate has the controller", Decide(unknownGame, settings).Reason);
+            Assert.False(Decide(unknownGame, settings).On);
         }
 
         [Fact]
@@ -88,11 +119,11 @@ namespace Scarlett.Tests
         }
 
         [Fact]
-        public void AnUnforcedRegisteredAppKeepsNormalOwnershipRules()
+        public void AnUnforcedRegisteredAppUsesTheSameAutomaticDesktopControls()
         {
             var app = Edge with { RegisteredAppKey = "manual:brave", ControllerHolder = "Armoury Crate" };
 
-            Assert.Equal("Armoury Crate has the controller", Decide(app).Reason);
+            Assert.True(Decide(app).On);
             Assert.Empty(new DesktopControlsSettings().ForcedApps);
         }
 
@@ -180,15 +211,15 @@ namespace Scarlett.Tests
         }
 
         [Fact]
-        public void ArmouryCrateGivesWayOnlyInAGameTheyWereChosenFor()
+        public void ArmouryCrateGivesWayForDesktopAppsAndGamesTheyWereChosenFor()
         {
             var settings = new DesktopControlsSettings();
             // As it is on an Ally with Armoury Crate in control and nothing else running.
             var game = Mouse with { ControllerHolder = "Armoury Crate" };
             Assert.True(Decide(game, settings).On);
-            // Another game, an app, Start over the game and Task View: Armoury Crate keeps it.
+            // Another game and Start over a game: Armoury Crate keeps control there.
             Assert.False(Decide(game with { MouseControls = false }, settings).On);
-            Assert.Equal("Armoury Crate has the controller", Decide(Edge with { ControllerHolder = "Armoury Crate" }, settings).Reason);
+            Assert.True(Decide(Edge with { ControllerHolder = "Armoury Crate" }).On);
             Assert.False(Decide(Start with { OnBehind = true, MouseControlsOffered = true, ControllerHolder = "Armoury Crate" }, settings).On);
             Assert.False(Decide(XboxTaskView with { ControllerHolder = "Armoury Crate" }, settings).TaskView);
             // Its own rules still hold: anti-cheat, the menu, sleep.

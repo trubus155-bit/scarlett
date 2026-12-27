@@ -263,6 +263,9 @@ namespace Scarlett.Services
             bool canToggle = appLike && (facts.KnownGame == null || game != null);
             bool countsAsGame = app != null && (facts.KnownGame != null || RulesKeepOff(app, facts));
             bool forcedRegisteredApp = facts.RegisteredAppKey is { } registeredAppKey && Contains(settings.ForcedApps, registeredAppKey);
+            bool automaticDesktopApp = settings.Enabled && settings.SwitchAutomatically && appLike
+                && facts.KnownGame == null && !Contains(settings.OffApps, app!)
+                && (!countsAsGame || Contains(settings.OnApps, app!));
             DesktopDecision Off(string why) => new(false, why, canToggle ? app : null, countsAsGame, canToggle, game);
 
             // Not desktop controls, so whatever their settings say: without this the controller may do nothing there.
@@ -277,8 +280,11 @@ namespace Scarlett.Services
             if (!settings.Enabled && !mouse && !overMouse && !forcedRegisteredApp) return Off("turned off in Settings");
             if (facts.Sleeping) return Off("sleep");
             if (!facts.OnboardingDone) return Off("setup isn't finished");
-            // Armoury Crate has the controller on an Ally unless Scarlett is in control, but not in a game the player chose these for.
-            if (!forcedRegisteredApp && (mouse ? facts.ChosenGameHolder : facts.ControllerHolder) is { } holder) return Off($"{holder} has the controller");
+            // Armoury Crate has the controller on an Ally unless Scarlett is in control. Automatic desktop apps can
+            // take over; games and apps explicitly kept out still respect the controller's owner.
+            if (!forcedRegisteredApp && !automaticDesktopApp
+                && (mouse ? facts.ChosenGameHolder : facts.ControllerHolder) is { } holder)
+                return Off($"{holder} has the controller");
             if (facts.ScarlettInFront) return Off("Scarlett is in front");
             if (facts.MenuOpen) return Off("menu open");
             // Game Bar navigates with the controller itself, over an app or a game alike. The toggle still acts on
