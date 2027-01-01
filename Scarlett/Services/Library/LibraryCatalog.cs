@@ -1,4 +1,5 @@
 using Scarlett.Models;
+using Scarlett.Services.Streaming;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,7 +7,7 @@ using System.Linq;
 
 namespace Scarlett.Services.Library
 {
-    internal enum LibrarySort { Recent, Alphabetical, MostPlayed }
+    internal enum LibrarySort { Recent, Alphabetical, MostPlayed, DateAdded }
 
     /// <summary>One title with its installed copies and owned copies from other stores.</summary>
     internal sealed class LibraryEntry
@@ -17,6 +18,14 @@ namespace Scarlett.Services.Library
         public List<Game> Games { get; } = new();
         public List<StoreItem> Owned { get; } = new();
         public bool Installed => Games.Count > 0;
+        /// <summary>The same title on the player's own Xbox (Experimental: Streaming); null when it isn't on one. It is never a copy of this device's.</summary>
+        public ConsoleGame? OnConsole { get; set; }
+        /// <summary>There is nothing to play or install here: the title is listed for the player's Xbox alone.</summary>
+        public bool OnConsoleOnly => OnConsole != null && Games.Count == 0 && Owned.Count == 0;
+        /// <summary>The store's record a title that isn't installed has its art from: the first copy owned, or the player's Xbox's.</summary>
+        public StoreItem? StoreArt => Owned.Count > 0 ? Owned[0] : OnConsoleOnly ? OnConsole!.Item : null;
+        /// <summary>Not installed, and only there because someone in your Steam Family shares it.</summary>
+        public bool FamilyOnly => !Installed && Owned.Count > 0 && Owned.All(o => o.FamilyShared);
         /// <summary>An emulated game (a ROM): its own entry, never grouped with store copies.</summary>
         public bool Emulated => Games.Count > 0 && Games.All(g => g.Source == GameSource.Emulated);
         /// <summary>The copy played last; on a tie, the first of them.</summary>
@@ -32,7 +41,10 @@ namespace Scarlett.Services.Library
             }
         }
         public long LastPlayed => Games.Count > 0 ? Games.Max(g => g.LastPlayed) : 0;
-        public IEnumerable<GameSource> Sources => Games.Select(g => g.Source).Concat(Owned.Select(o => o.Source)).Distinct();
+        /// <summary>When the first of its installed copies came into the library (unix seconds); 0 when none says, or none is installed.</summary>
+        public long DateAdded => Games.Select(AddedDates.Of).Where(at => at > 0).DefaultIfEmpty(0).Min();
+        public IEnumerable<GameSource> Sources => Games.Select(g => g.Source).Concat(Owned.Select(o => o.Source))
+            .Concat(OnConsoleOnly ? new[] { GameSource.Xbox } : Array.Empty<GameSource>()).Distinct();
     }
 
     /// <summary>
@@ -71,8 +83,10 @@ namespace Scarlett.Services.Library
 
     internal static class LibraryCatalog
     {
+        /// <param name="onConsoles">The games on the player's own Xbox: one that is also here stays that one title, which keeps its copies.</param>
         public static List<LibraryEntry> Build(
-            IEnumerable<Game> visibleGames, IEnumerable<Game> hidden, IReadOnlyDictionary<GameSource, List<StoreItem>> owned)
+            IEnumerable<Game> visibleGames, IEnumerable<Game> hidden, IReadOnlyDictionary<GameSource, List<StoreItem>> owned,
+            IReadOnlyList<ConsoleGame>? onConsoles = null)
         {
             var entries = new Dictionary<string, LibraryEntry>();
             LibraryEntry GetOrAdd(string title, string key)
@@ -98,7 +112,8 @@ namespace Scarlett.Services.Library
 
             foreach (var (source, items) in owned)
             {
-                foreach (var item in items)
+                // Your own copy of a title counts before one your Steam Family shares, also when another store has it.
+                foreach (var item in items.OrderBy(i => i.FamilyShared))
                 {
                     var key = TitleKey(item.Title);
                     // A hidden title also stays out of the owned list across stores.
@@ -106,12 +121,43 @@ namespace Scarlett.Services.Library
 
                     var entry = GetOrAdd(item.Title, key);
                     bool installedHere = entry.Games.Any(g => g.Source == source && g.SourceId == item.Id);
-                    if (!installedHere && !entry.Owned.Any(o => o.Source == source)) entry.Owned.Add(item);
+                    if (!installedHere && !entry.Owned.Any(o => o.Source == source))
+                    {
+                        int shared = item.FamilyShared ? -1 : entry.Owned.FindIndex(o => o.FamilyShared);
+                        entry.Owned.Insert(shared < 0 ? entry.Owned.Count : shared, item);
+                    }
                 }
             }
 
+            if (onConsoles is { Count: > 0 }) AddConsoleGames(entries, hiddenKeys, onConsoles);
             return entries.Values.ToList();
         }
+
+        private static void AddConsoleGames(Dictionary<string, LibraryEntry> entries, HashSet<string> hidden, IReadOnlyList<ConsoleGame> games)
+        {
+            // An Xbox game here and on the console has the same product ID, whatever the two are called.
+            var byProduct = new Dictionary<string, LibraryEntry>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in entries.Values)
+                foreach (var id in entry.Games.Where(g => g.Source == GameSource.Xbox).Select(g => g.StoreId)
+                             .Concat(entry.Owned.Where(o => o.Source == GameSource.Xbox).Select(o => o.Id)))
+                    if (id is { Length: > 0 }) byProduct.TryAdd(id, entry);
+            foreach (var game in games)
+            {
+                string key = TitleKey(game.Item.Title), consoleKey = TitleKey(game.ConsoleName);
+                if (key.Length == 0 || hidden.Contains(key) || hidden.Contains(consoleKey)) continue;
+                var entry = (game.Item.Id.Length > 0 ? byProduct.GetValueOrDefault(game.Item.Id) : null)
+                            ?? entries.GetValueOrDefault(key) ?? entries.GetValueOrDefault(consoleKey);
+                if (entry == null) entries.Add(key, entry = new LibraryEntry { Key = key, Name = game.Item.Title, MatchName = game.Item.Title });
+                entry.OnConsole ??= game;
+            }
+        }
+
+        /// <summary>
+        /// The stores' games without those that are only there because someone in the Steam Family shares them. An installed
+        /// one isn't touched: it is a game of this PC, not of these lists.
+        /// </summary>
+        public static Dictionary<GameSource, List<StoreItem>> WithoutFamily(IReadOnlyDictionary<GameSource, List<StoreItem>> owned) =>
+            owned.ToDictionary(store => store.Key, store => store.Value.Where(item => !item.FamilyShared).ToList());
 
         /// <summary>
         /// A game was started: played now, in the library's own copy as well as the one it was started from. They can be two
@@ -128,10 +174,10 @@ namespace Scarlett.Services.Library
         /// <summary>
         /// Whether a Steam title goes under Apps: as Steam's app cache says, or as it was listed before when the cache
         /// can't say (Steam is writing the file, or doesn't have the app in it yet). Without that, software moved to the
-        /// games whenever the file couldn't be read.
+        /// games whenever the file couldn't be read. Where the player moved it is applied afterwards (<see cref="TitleKinds"/>).
         /// </summary>
         public static bool IsApp(bool? software, string key, IEnumerable<Game> before) =>
-            software ?? before.Any(g => g.Key == key && g.IsApp);
+            software ?? before.Any(g => g.Key == key && TitleKinds.FoundAsApp(g));
 
         /// <summary>
         /// Whether a scan found what the library already has, so nothing is saved or shown again. What the screens show
@@ -142,7 +188,7 @@ namespace Scarlett.Services.Library
             return before.Count == found.Count && Lines(before).SequenceEqual(Lines(found));
 
             static IEnumerable<string> Lines(IEnumerable<Game> games) => games
-                .Select(g => string.Join('|', g.Key, g.Name, g.StoreName, g.IsApp, g.LastPlayed, g.StoreId, g.InstallDir,
+                .Select(g => string.Join('|', g.Key, g.Name, g.StoreName, g.OriginalName, g.IsApp, g.FoundAsApp, g.LastPlayed, g.StoreId, g.InstallDir,
                     g.LaunchKind, g.LaunchTarget, g.LaunchArgs, g.WorkingDir,
                     g.LocalCover, g.LocalLandscape, g.LocalHero, g.LocalLogo))
                 .OrderBy(line => line, StringComparer.Ordinal);
@@ -178,13 +224,15 @@ namespace Scarlett.Services.Library
                 : showAllGames || InInstalledView(e));
             if (source is GameSource filter) matches = matches.Where(e => e.Sources.Contains(filter));
 
-            var installedFirst = matches.OrderByDescending(e => e.Installed);
+            // What the player's Xbox has can be played at once: before what has to be installed first.
+            var installedFirst = matches.OrderByDescending(e => e.Installed).ThenByDescending(e => e.OnConsoleOnly);
             var ordered = sort switch
             {
                 LibrarySort.Recent => installedFirst.ThenByDescending(e => e.LastPlayed),
                 LibrarySort.MostPlayed => installedFirst
                     .ThenByDescending(e => e.Games.Select(g => secondsPlayed(g) ?? 0).DefaultIfEmpty(0).Max())
                     .ThenByDescending(e => e.LastPlayed),
+                LibrarySort.DateAdded => installedFirst.ThenByDescending(e => e.DateAdded),
                 _ => installedFirst,
             };
             return ordered.ThenBy(e => NameOrder.Key(e.Name), NameOrder.Comparer);
@@ -193,8 +241,27 @@ namespace Scarlett.Services.Library
         public static bool MatchesSearch(string title, string query) =>
             title.Contains(query, StringComparison.CurrentCultureIgnoreCase);
 
+        /// <summary>
+        /// The titles whose owned copies stay out of the list of owned games: the hidden ones, and the games moved to Apps. Those
+        /// are installed, so their store's copy would come up as one still to download.
+        /// </summary>
+        public static IEnumerable<Game> NotListedAsOwned(IEnumerable<Game> hidden, IEnumerable<Game> apps) =>
+            hidden.Concat(apps.Where(a => a.Source != GameSource.Manual && TitleKinds.IsMoved(a)));
+
+        /// <summary>
+        /// The installed copies that move between Games and Apps together with <paramref name="g"/>: a game is one title however
+        /// many stores it is installed from, and comes back as one.
+        /// </summary>
+        public static List<Game> MovedTogether(Game g, IEnumerable<Game> apps, Func<Game, IEnumerable<Game>> copiesOfGame)
+        {
+            var copies = (g.IsApp ? apps.Where(a => TitleKinds.IsMoved(g) && TitleKinds.IsMoved(a) && TitleKey(a.MatchName) == TitleKey(g.MatchName))
+                : copiesOfGame(g)).Where(TitleKinds.CanMove).ToList();
+            if (copies.All(c => c.Key != g.Key)) copies.Add(g);
+            return copies;
+        }
+
         // "Hades II" and "HADES II™" represent the same Library entry.
-        private static string TitleKey(string title) =>
+        internal static string TitleKey(string title) =>
             new string(title.ToLowerInvariant().Replace("™", "").Replace("®", "").Where(char.IsLetterOrDigit).ToArray());
     }
 }

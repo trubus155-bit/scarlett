@@ -33,9 +33,11 @@ namespace Scarlett.Surfaces
         /// the same, what a collection listed for a query and its count are kept (<see cref="LibraryListingMemo"/>). Null
         /// makes them afresh every time.
         /// </param>
+        /// <param name="remotePlay">All games has the tile that opens Xbox remote play without a game (XboxConsoleShelf); null for never. Part of the version.</param>
         public static void Register(ContributionRegistry registry, ContributionPoint<LibraryCollection, LibraryRailContext> point,
             Func<IReadOnlyList<LibraryEntry>> entries, Func<IEnumerable<Game>> apps, Func<IReadOnlyList<Game>> hidden,
-            Func<Game, long?> secondsPlayed, Func<string, string> text, Func<object?>? version = null)
+            Func<Game, long?> secondsPlayed, Func<string, string> text, Func<object?>? version = null,
+            Func<bool>? remotePlay = null)
         {
             var memo = version == null ? null : new LibraryListingMemo(version);
             Func<LibraryQuery, LibraryListing> Listed(string id, Func<LibraryQuery, LibraryListing> list)
@@ -55,8 +57,20 @@ namespace Scarlett.Surfaces
                 var shown = LibraryCatalog.FilterAndSort(
                     entries().Where(e => !e.Emulated), query.Search, allGames, query.Store, query.Sort, secondsPlayed).ToList();
                 var tiles = shown.Select(e => new LibraryTile(e)).ToList();
+                // After the games whatever the sort, in All games.
+                if (allGames && query.Search.Length == 0 && query.Store is (null or GameSource.Xbox) && remotePlay?.Invoke() == true)
+                    tiles.Add(new LibraryTile(LibraryViewModel.RemotePlayTag));
                 if (query.Search.Length == 0 && query.Store is (null or GameSource.Manual)) tiles.Add(new LibraryTile(LibraryViewModel.AddGameTag));
                 return new LibraryListing(tiles, shown.Count);
+            }
+
+            // The emulated games' systems: all their games first, the systems, and Add last.
+            LibraryListing Systems(List<EmulatedSystem> systems, int games)
+            {
+                var tiles = new List<LibraryTile>(systems.Count + 2) { new(new EmulatedSystem(EmulatedSystems.All, text("AllEmulatedGames"), games)) };
+                tiles.AddRange(systems.Select(system => new LibraryTile(system)));
+                tiles.Add(new LibraryTile(LibraryViewModel.AddEmulatedTag));
+                return new LibraryListing(tiles, games) { Shape = LibraryTileShape.System };
             }
 
             registry.Add(point, LibraryViewModel.Installed, new LibraryCollection(() => text("Installed"),
@@ -67,14 +81,20 @@ namespace Scarlett.Surfaces
                 Listed(LibraryViewModel.AllGames, query => Games(query, true)),
                 Counted(LibraryViewModel.AllGames, () => entries().Count(e => !e.Emulated)), Sorted: true), order: 100);
 
-            // Emulated games come from no store: the store filter doesn't narrow them.
+            // Emulated games come from no store: the store filter doesn't narrow them. Asked for its systems, it lists a tile
+            // for each once there are two (one system's games need no tile in front of them); asked for one, its games.
             registry.Add(point, LibraryViewModel.Emulated, new LibraryCollection(() => text("Emulated"),
                 Listed(LibraryViewModel.Emulated, query =>
                 {
-                    var shown = LibraryCatalog.FilterAndSort(
-                        entries().Where(e => e.Emulated), query.Search, true, null, query.Sort, secondsPlayed).ToList();
+                    var asked = entries().Where(e => e.Emulated);
+                    bool bySystem = query.System == LibraryViewModel.SystemTiles;
+                    bool oneSystem = query.System != null && !bySystem;
+                    if (oneSystem) asked = asked.Where(e => EmulatedSystems.Of(e) == query.System);
+                    var shown = LibraryCatalog.FilterAndSort(asked, query.Search, true, null, query.Sort, secondsPlayed).ToList();
+                    if (bySystem && EmulatedSystems.Group(shown, query.Sort, secondsPlayed, text("OtherSystems")) is { Count: > 1 } systems)
+                        return Systems(systems, shown.Count);
                     var tiles = shown.Select(e => new LibraryTile(e)).ToList();
-                    if (query.Search.Length == 0) tiles.Add(new LibraryTile(LibraryViewModel.AddEmulatedTag));
+                    if (query.Search.Length == 0 && !oneSystem) tiles.Add(new LibraryTile(LibraryViewModel.AddEmulatedTag));
                     return new LibraryListing(tiles, shown.Count);
                 }),
                 Counted(LibraryViewModel.Emulated, () => entries().Count(e => e.Emulated)), Sorted: true), order: 200);

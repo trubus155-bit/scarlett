@@ -485,8 +485,8 @@ The media viewer (`layouts/media-viewer.json`) is a `layer` that is `MediaViewer
 picture and the trailer's host, one region `stage` carrying the stepping through the media) filling it, and its hint
 bar at the bottom right, 40 in at each side and 24 up, placed as `hints`. The loading screen (`layouts/launch.json`) is a
 surface of its own, `launch`, drawn inside the game page's `gamepage.launch` (`GpLaunch`, a grid now): a `stack` 12
-apart of `launch.stage` (the stage line), `launch.progress` (its bar), `launch.prompt` (a relayed prompt with its
-buttons, 8 further down) and `launch.hint` (the line about a launcher's window). It has the controller as a whole, so
+apart of `launch.stage` (the stage line), `launch.progress` (its bar), `launch.prompt` (a question with its options
+below each other, scrolling past 268, 8 further down) and `launch.hint` (the line about a launcher's window). It has the controller as a whole, so
 its one region is the prompt, which carries all six of its actions (B cancels and Y shows a launcher's window whether a
 prompt shows or not; the model decides each press, as before). Its feeds and actions were the game page's in the catalog
 before; they are `launch`'s now (surface-contracts.md).
@@ -804,7 +804,7 @@ tokens change Scarlett's own rows and its own texts alike.
   Every text is one of Home's translated strings, made by the same helpers (`L10n`, `RelativeTime`, `PlayStats`,
   `HomeFeed`), so no new string needs translating. The Library's tiles are games: a game's or an app's, a title's (its
   copy played last; a title only owned in a store has its name, `installed` false and its store's cover and wide art),
-  an achievements tile's game; Recent unlocks and the Add tiles have their `title` as the grid names them and nothing
+  an achievements tile's game; Recent unlocks, Xbox remote play and the Add tiles have their `title` as the grid names them and nothing
   else (`LibraryTileProjection`, made in the app by `GameFields.ForLibrary`).
 
   A store game's fields (the Store's `StoreGame`, Game Pass's `StoreItem`; a View all tile isn't one):

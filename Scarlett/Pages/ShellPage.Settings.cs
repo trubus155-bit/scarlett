@@ -106,7 +106,8 @@ namespace Scarlett.Pages
             _performanceSettings = new PerformanceSettingsRows(context, _controlSwitchFlow, _gameOptions);
             _performanceSettings.Register();
             new OverlaySettingsRows(context).Register();
-            new LibrarySettingsRows(context, _libraryFeed).Register();
+            new LibrarySettingsRows(context, _libraryFeed, _addGame).Register();
+            new StreamingSettingsRows(context).Register();
             _storageSettings = new StorageSettingsRows(context, _gameOptions);
             _storageSettings.Register();
             new AccountsSettingsRows(context, _textEntry, _signIn).Register();
@@ -162,6 +163,7 @@ namespace Scarlett.Pages
                 case nameof(ScarlettSettingsData.AchievementPopups):
                 case nameof(ScarlettSettingsData.HomeQuickResume):
                 case nameof(ScarlettSettingsData.HideEmulatedCartridges):
+                case nameof(ScarlettSettingsData.EmulatedBySystem):
                     Rebuild();
                     break;
                 // Art that wasn't found without a key is looked for again.
@@ -200,6 +202,7 @@ namespace Scarlett.Pages
         private async Task UpdateChannelChangedAsync()
         {
             await UpdateCheck.ChannelChangedAsync();
+            _ = AnnounceWindowsUpdatesAsync();
             UpdateUpdateDot();
             ActiveSettings?.Refresh();
         }
@@ -224,6 +227,11 @@ namespace Scarlett.Pages
         void ISettingsHost.CheckForUpdate()
         {
             if (!ThemePreview.Holds(PreviewGate.Install)) CheckForUpdate();
+        }
+
+        void ISettingsHost.AskToFinishWindowsUpdates()
+        {
+            if (!ThemePreview.Holds(PreviewGate.Power)) AskToFinishWindowsUpdates();
         }
 
         void ISettingsHost.RepairScarlett()

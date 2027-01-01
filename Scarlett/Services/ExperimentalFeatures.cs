@@ -57,17 +57,12 @@ namespace Scarlett.Services
         /// </summary>
         EpicChat,
         /// <summary>
-        /// Legion Go 2: Settings → Controller → Quicker trackpad, the start of a stroke that Windows leaves out
-        /// (TrackpadStart). Off, the trackpad is read by nobody and nothing is sent, whatever was chosen.
+        /// Legion Go 2: Settings → Controller → Enhanced trackpad, the start of a stroke that Windows leaves out
+        /// (TrackpadStart), added on Scarlett's own screens, in Windows and in other programs; in games only with mouse
+        /// controls. Off, the trackpad isn't read for it and nothing is sent, whatever was chosen. With it Trackpad speed and
+        /// Pointer acceleration, which change Windows' own settings (WindowsTouchpad); off, those are given back.
         /// </summary>
-        QuickerTrackpad,
-        /// <summary>
-        /// Settings → Performance → Quick launch: the Turbo level and CPU boost while a game starts. Putting CPU boost back
-        /// after a crash is not held back (CpuBoost.TakeBackAfterCrash).
-        /// </summary>
-        QuickLaunch,
-        /// <summary>Settings → Library → Preload game launchers: Steam and others started quietly after Scarlett.</summary>
-        PreloadLaunchers,
+        EnhancedTrackpad,
         /// <summary>
         /// Games' updates that start by themselves on the charger (Settings → Library → Update games automatically, and a
         /// game's own choice in its Options). Updating by hand isn't part of it.
@@ -96,6 +91,71 @@ namespace Scarlett.Services
         /// written, also not as Scarlett takes control or a power plan changes. What was chosen stays in Windows.
         /// </summary>
         WindowsPower,
+        /// <summary>
+        /// Settings → Library → Save backups and the same row in the Options of a game added by hand. Off, nothing of it is
+        /// shown, Ludusavi is neither downloaded nor run, and copies already made stay where they are.
+        /// </summary>
+        SaveBackups,
+        /// <summary>
+        /// Streaming from the player's own gaming PC, which isn't in Scarlett yet: Settings → Library → Streaming says that it
+        /// is coming. Off, that line isn't there. Streaming from an Xbox and Xbox Cloud Gaming are on both channels.
+        /// </summary>
+        PcStreaming,
+        /// <summary>
+        /// The player's Xbox in the Library (Streaming.XboxConsoleShelf): the games only a console has, and the tile that opens
+        /// remote play without a game. Off, the Library neither asks for the consoles nor shows what was kept of them.
+        /// </summary>
+        ConsoleLibrary,
+        /// <summary>
+        /// Quick Resume also stops the threads of a game that a process freeze passes over (QuickResume.StopRunningThreads).
+        /// Off, they run on as before; those already stopped are still let go with their game.
+        /// </summary>
+        FullSuspend,
+        /// <summary>
+        /// Epic games that start through Rockstar's launcher (EpicHandovers): Epic's launcher installs them, and one that
+        /// Scarlett installed is stopped at Play and can be handed over to Epic (its Options). Off, they are downloaded and
+        /// started as any other; a record already written is still looked after, and can be taken back. That Epic starts,
+        /// updates and uninstalls the ones it has isn't part of it.
+        /// </summary>
+        EpicHandover,
+        /// <summary>
+        /// Xbox games installed and updated by Microsoft's own Store tool (Downloads.XboxStoreTool): by choice under Settings →
+        /// Library → Xbox, or by itself where Windows refuses Scarlett. Off, only Scarlett's own way is there, whatever was
+        /// chosen.
+        /// </summary>
+        XboxStoreTool,
+        /// <summary>
+        /// Hibernate beside Sleep in the menu and Quick access, where the PC can hibernate (Sleep.HibernateTile). Off, it isn't
+        /// there; Settings → Sleep → Hibernate isn't part of it.
+        /// </summary>
+        HibernateTile,
+        /// <summary>
+        /// Gyro aiming's Gyro source: which controller moves the right stick (Legion Go 2), and as mouse the controllers or
+        /// the tablet (Legion Go and Go 2). Off, the right controller moves the stick and the mouse follows the tablet,
+        /// whatever was chosen.
+        /// </summary>
+        GyroSource,
+        /// <summary>
+        /// Gyro as mouse with less delay: sent as a reading or the hold button arrives, no smoothing in fast turns, late
+        /// readings bridged for longer (GyroOutput.Quicker). Off, it works as in 0.2.9.
+        /// </summary>
+        QuickerGyro,
+        /// <summary>
+        /// ROG Xbox Ally X20: Settings → Controller → M1 and M2 from Scarlett (Devices.AllyRemapping), off until turned on.
+        /// Off, nothing is written to its controller's mapping, other than to put M1 and M2 back once if Scarlett had them.
+        /// The other Allys' buttons are on both channels.
+        /// </summary>
+        X20BackButtons,
+        /// <summary>
+        /// The loading screen's card has Steam's own options for a question that takes one press, and passes the press on to
+        /// Steam's button (SteamWindowAnswer). Off, Steam's window isn't read, and every question is answered there.
+        /// </summary>
+        LoadingScreenAnswers,
+        /// <summary>
+        /// Settings → Desktop controls → Controller presses its keys, for RecompLauncher (AppKeys), off until turned
+        /// on. Off, it isn't shown and the controller is left to RecompLauncher, whatever was chosen.
+        /// </summary>
+        ControllerAsAppKeys,
     }
 
     internal static partial class ExperimentalFeatures
