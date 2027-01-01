@@ -101,6 +101,17 @@ namespace Scarlett.Tests
         }
 
         [Fact]
+        public void TheRowCanShowAllGamesPlayedLast()
+        {
+            var h = new Harness { Placement = QuickResumePlacement.Strip, RecentCount = 0 };
+            for (int i = 0; i < 40; i++) h.Recent.Add(Game("Game" + i));
+
+            h.Model.Refresh();
+
+            Assert.Equal(40, h.Model.Games.Count);
+        }
+
+        [Fact]
         public void TheTilePickedStaysOnItsGameAcrossARefresh()
         {
             var h = Home();

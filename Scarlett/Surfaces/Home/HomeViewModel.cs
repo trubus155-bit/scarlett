@@ -62,7 +62,7 @@ namespace Scarlett.Surfaces
 
         /// <param name="quickResume">The games in Quick Resume: the one running in the background first, then the suspended ones, the latest first.</param>
         /// <param name="recent">The games played last, the latest first.</param>
-        /// <param name="recentCount">How many of them the row shows (Settings → Home), kept between 3 and 30.</param>
+        /// <param name="recentCount">How many of them the row shows (Settings → Home); 0 shows all, otherwise 3 to 30.</param>
         /// <param name="placement">Where the games in Quick Resume go.</param>
         /// <param name="shelves">
         /// Where Home's shelves are registered (<c>home.shelf</c>, <see cref="HomeShelves.Register"/> for the built-ins): the
@@ -247,8 +247,10 @@ namespace Scarlett.Surfaces
             // The shelves that show (home.shelf): Quick Resume's games lead the row as their own group with the row
             // placement (with the strip or the panel they're there instead), then the games played last.
             var shelf = new HomeShelfContext(_shownPlacement, quick.Count);
+            int recentCount = _recentCount();
+            var recent = _recent().Where(x => !inQuickResume.Contains(x.Key));
             var rest = HomeShelves.Shows(_shelves, HomeShelves.Recent, shelf)
-                ? _recent().Where(x => !inQuickResume.Contains(x.Key)).Take(Math.Clamp(_recentCount(), 3, 30))
+                ? recentCount == 0 ? recent : recent.Take(Math.Clamp(recentCount, 3, 30))
                 : Enumerable.Empty<Game>();
             bool row = HomeShelves.Shows(_shelves, HomeShelves.QuickResumeRow, shelf);
             QuickResumeInRow = row ? quick.Count : 0;

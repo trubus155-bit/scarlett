@@ -112,8 +112,17 @@ namespace Scarlett.Surfaces
             [
                 PadRow.Section(L10n.Get("JumpBackIn")),
                 new() { Label = L10n.Get("GamesShown"), Glyph = "", Detail = L10n.Get("GamesShownDescription"), Stepper = true,
-                    Value = () => d.RecentCount.ToString(),
-                    Adjust = dir => { d.RecentCount = Math.Clamp(d.RecentCount + dir, 3, 30); Saved(nameof(d.RecentCount)); } },
+                    Value = () => d.RecentCount == 0 ? L10n.Get("AllGames") : d.RecentCount.ToString(),
+                    Adjust = dir =>
+                    {
+                        if (d.RecentCount == 0)
+                        {
+                            if (dir < 0) d.RecentCount = 30;
+                        }
+                        else if (d.RecentCount >= 30 && dir > 0) d.RecentCount = 0;
+                        else d.RecentCount = Math.Clamp(d.RecentCount + dir, 3, 30);
+                        Saved(nameof(d.RecentCount));
+                    } },
             ];
         }
 
@@ -159,7 +168,9 @@ namespace Scarlett.Surfaces
         }
 
         /// <summary>"10 games".</summary>
-        private static string HomeSummary() => L10n.Format("GameCount", SettingsStore.Data.RecentCount);
+        private static string HomeSummary() => SettingsStore.Data.RecentCount == 0
+            ? L10n.Get("AllGames")
+            : L10n.Format("GameCount", SettingsStore.Data.RecentCount);
 
         /// <summary>The Home mock-up for Tile style (Appearance) and Position (Quick Resume), with this layout and theme and the tabs as they are set now.</summary>
         internal static Viewbox HomePreview(string layout, HomeTheme theme)

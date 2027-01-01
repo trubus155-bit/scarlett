@@ -13,7 +13,6 @@ $staging = Join-Path $repo "dist\portable-$Platform-staging"
 
 dotnet build (Join-Path $repo "Scarlett\Scarlett.csproj") `
     --configuration Release `
-    --no-restore `
     "-p:Platform=$Platform"
 
 if ($LASTEXITCODE -ne 0) {
